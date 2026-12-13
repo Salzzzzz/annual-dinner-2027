@@ -127,6 +127,15 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
 .tail{background:#0b0b0dcc;border:1px solid #ffffff12;border-radius:10px;padding:7px;text-align:center}
 .tail b{display:block;font-size:11px;color:var(--gold2)}
 .tail input{margin:4px 0 0;padding:5px;font-size:12px;text-align:center;border-radius:7px}
+textarea.bz{width:100%;min-height:118px;background:#0b0b0d;border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--paper);font-size:11.5px;line-height:1.75;font-family:inherit;outline:none;resize:vertical}
+.bzRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;border-bottom:1px solid #ffffff0e;padding:8px 0;font-size:11px;color:#cabfa7;line-height:1.6}
+.bzRow:last-child{border-bottom:0}
+.bzRow .k{font-size:9px;color:var(--gold);letter-spacing:1px;margin-bottom:2px}
+.bzRow .n{color:#e0605f;font-weight:600;white-space:nowrap;font-size:11px}
+.bzWarn{font-size:10px;line-height:1.75;color:#e8bd72;background:#e0b25f14;border:1px solid #e0b25f38;border-radius:9px;padding:8px 10px;margin-top:8px}
+.drawTbl{display:grid;grid-template-columns:40px 1fr 46px 62px;gap:6px;align-items:center;font-size:11px;padding:5px 0;border-bottom:1px solid #ffffff0e;color:#cabfa7}
+.drawTbl .h{font-size:9px;color:var(--muted);letter-spacing:1px;padding-bottom:2px}
+.drawTbl input{margin:0;padding:5px;font-size:11px;text-align:right;border-radius:7px}
 .logBox{max-height:200px;overflow:auto;font-size:10px;line-height:1.9;color:#9e9584;background:#0b0b0dcc;border:1px solid #ffffff10;border-radius:11px;padding:10px;margin-top:8px}
 .logBox b{color:var(--gold2);font-weight:600}
 .headR{display:flex;align-items:center;gap:8px;flex:0 0 auto}
@@ -194,7 +203,7 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
     <section id="holdPanel" class="panel"><div class="card list" id="holdList"><div class="empty">此行无持仓</div></div></section>
     <section id="rankPanel" class="panel"><div class="card" id="rank63"></div></section>
 
-    <div class="note">行情每 5 秒刷新 · 成交实时到账</div>
+    <div class="note">价格每分钟结算一次 · 成交实时到账</div>
   </main>
 </div>
 
@@ -241,7 +250,7 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
     · 单只股票持仓市值不得超过你当前总资产的 50%。<br>
     · 档位按钮 25% / 50% / 全部 会自动按"可用现金"和"50% 上限"取其较小值。<br><br>
     <b>行情</b>：<br>
-    · 价格持续波动，每 5 秒刷新；点进公司可看最近 15 / 60 分钟走势。<br>
+    · 价格每分钟结算一次；点进公司可看最近 15 / 60 分钟走势。<br>
     · 市场快讯会成批放出，<b>真假混杂</b>，看完自己判断再动手。<br>
     · 快讯与抽奖带来的涨跌是<b>额外加成</b>，不受日常波动幅度限制。<br><br>
     <b>抽奖</b>：每轮抽奖公布的中奖号码，其<b>尾号</b>对应股票编号；某个尾号中奖的人越多，对应那只股票涨得越多，奖项越大涨得越猛。<br><br>
@@ -278,23 +287,30 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
 
     <section id="a-news" class="apanel">
       <div class="card">
-        <input id="newsTitleEdit" placeholder="快讯标题">
-        <textarea id="newsBodyEdit" placeholder="正文（现场口播内容）" style="width:100%;min-height:80px;margin-top:9px;background:#0b0b0d;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--paper);font-size:13px;font-family:inherit;outline:none"></textarea>
-        <div class="muted" style="margin-top:10px">对 10 家公司的影响（%）</div>
-        <div id="impactEditor" style="margin-top:6px"></div>
-        <button id="publishNews">发布快讯</button>
+        <div class="muted">这是第几轮（1~6）</div>
+        <input id="newsRound" type="number" min="1" max="20" value="1">
+        <div class="muted" style="margin-top:10px">本轮快讯 · 一行一条</div>
+        <textarea id="newsBatch" class="bz" placeholder="标题 | 正文 | 影响 | 持续分钟
+储能新标准正式发布 | 新标准提高安全与寿命要求，产业链进入认证周期 | 02:+8,06:+5 | 5
+港口运输延误 | 部分原材料交付周期延长，关注相关链条 | 09:-6 | 4"></textarea>
+        <div class="muted" style="margin-top:6px;line-height:1.7">影响写法：<b>01:+6</b> 表示 01 号公司 +6%，多家用逗号分隔；最后一段是持续分钟数，可省略（默认 5）。填 0 或留空表示这条不影响行情。</div>
+        <button class="ghost" id="parseNews" style="margin-top:10px">解析预览</button>
+        <div id="newsPreview" style="margin-top:8px"></div>
+        <button id="publishBatch">本轮全部同时放出</button>
         <button class="ghost" id="endNews">提前结束当前快讯</button>
       </div>
     </section>
 
     <section id="a-draw" class="apanel">
       <div class="card">
-        <div class="muted">填写各尾号中奖人数，系统换算成对应公司行情</div>
-        <div class="tailGrid" id="tailGrid"></div>
-        <input id="prize" type="number" value="4" placeholder="影响百分比">
-        <div class="muted" id="drawPreview" style="margin-top:9px;line-height:1.7">填写后在此预览影响公司。</div>
+        <div class="muted">粘贴本轮中奖尾号（逗号 / 空格 / 换行分隔）</div>
+        <textarea id="tailInput" class="bz" style="min-height:78px" placeholder="7,7,7,8,8,3,0"></textarea>
+        <div class="muted" style="margin-top:10px">本轮奖项额度（人数最多的尾号吃满额，%）</div>
+        <input id="prize" type="number" step="1" value="4">
+        <button class="ghost" id="analyzeDraw" style="margin-top:10px">分析占比</button>
+        <div id="drawPreview" style="margin-top:8px"></div>
         <button id="triggerDraw">发布抽奖行情</button>
-        <button class="ghost" id="clearTails">清空尾号</button>
+        <button class="ghost" id="clearTails">清空</button>
       </div>
       <div class="card">
         <div class="muted">手动调整单只股票</div>
@@ -319,14 +335,14 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
 
 <div id="toast" style="position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:100001;max-width:88vw;background:rgba(11,11,13,.96);border:1px solid rgba(212,175,85,.5);color:#f2d58c;font-size:12px;line-height:1.5;padding:9px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;text-align:center"></div>
 
-<script src="../roster.js?v=7"></script>
-<script src="../auth.js?v=7"></script>
+<script src="../roster.js?v=8"></script>
+<script src="../auth.js?v=8"></script>
 <script src="../vendor/supabase-js.js"></script>
-<script src="./config.js?v=7"></script>
+<script src="./config.js?v=8"></script>
 <script>
 (function(){
 'use strict';
-var BUILD='v1.3 · 2026-12-13 17:20';
+var BUILD='v1.4 · 2026-12-13 20:10';
 window.__YM_BUILD__=BUILD;
 window.addEventListener('error',function(e){
   try{
@@ -650,9 +666,10 @@ function renderFlash(){
     return;
   }
   card.classList.add('new');
-  $('flashPhase').textContent='● 最新快讯';
+  var rt=Number(n.round_total||0);
+  $('flashPhase').textContent=rt>1?('● 第 '+(n.round_no||1)+' 轮 · 共 '+rt+' 条'):'● 最新快讯';
   $('flashTitle').textContent=n.title;
-  $('flashSub').textContent='第 '+(n.issue_no||'-')+' 期 · 点击查看全文 ›';
+  $('flashSub').textContent=rt>1?('本轮共 '+rt+' 条 · 点击看全部 ›'):('第 '+(n.issue_no||'-')+' 期 · 点击查看全文 ›');
   $('flashProgress').style.width=(Math.min(4,(n.age||0)+1)/5*100)+'%';
 }
 function renderAll(){renderAsset();renderStocks();renderHold();renderRank();renderFlash();fillAdminNames();tickClock();updateAdmin()}
@@ -775,13 +792,29 @@ function closeSheets(){
 }
 function renderNewsSheet(){
   var n=S.news;
-  $('currentNews').innerHTML=n?
-    '<div class="newsItem"><div class="newsMeta">第 '+(n.issue_no||'-')+' 期 · '+(n.published_at?new Date(n.published_at).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit'}):'')+'</div>'+
-    '<h3>'+esc(n.title)+'</h3><div class="newsText">'+esc(n.body||'').replace(/\n/g,'<br>')+'</div>'+
-    '<div class="newsMeta" style="margin-top:8px;color:#8b8272">这条消息会在接下来几分钟内逐步影响市场，真假请自行判断。</div></div>'
-    :'<div class="empty">当前无正在进行的市场快讯</div>';
+  if(!n){
+    $('currentNews').innerHTML='<div class="empty">当前无正在进行的市场快讯</div>';
+  }else{
+    var list=(n.round_list&&n.round_list.length)?n.round_list.slice().reverse():null;
+    var h='';
+    if(list&&list.length>1){
+      h+='<div class="newsMeta" style="margin-bottom:4px">第 '+(n.round_no||1)+' 轮 · 本轮共 '+list.length+' 条</div>';
+      h+=list.map(function(x){
+        var cur=Number(x.issue_no)===Number(n.issue_no);
+        return '<div class="newsItem"'+(cur?'':' style="opacity:.7"')+'>'+
+          '<div class="newsMeta">第 '+(x.issue_no||'-')+' 期'+(cur?' · 最新':'')+'</div>'+
+          '<h3>'+esc(x.title)+'</h3><div class="newsText">'+esc(x.body||'').replace(/\n/g,'<br>')+'</div></div>';
+      }).join('');
+      h+='<div class="newsMeta" style="margin-top:8px;color:#8b8272">这一轮的消息是同时放出的，真假请自行判断。</div>';
+    }else{
+      h+='<div class="newsItem"><div class="newsMeta">第 '+(n.issue_no||'-')+' 期 · '+(n.published_at?new Date(n.published_at).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit'}):'')+'</div>'+
+        '<h3>'+esc(n.title)+'</h3><div class="newsText">'+esc(n.body||'').replace(/\n/g,'<br>')+'</div>'+
+        '<div class="newsMeta" style="margin-top:8px;color:#8b8272">这条消息会在接下来几分钟内逐步影响市场，真假请自行判断。</div></div>';
+    }
+    $('currentNews').innerHTML=h;
+  }
   $('newsHistory').innerHTML=(S.history||[]).length?S.history.map(function(x){
-    return '<div class="newsItem"><div class="newsMeta">第 '+(x.issue_no||'-')+' 期 · 已消化</div><h3>'+esc(x.title)+'</h3><div class="newsText">'+esc(x.body||'')+'</div></div>';
+    return '<div class="newsItem"><div class="newsMeta">第 '+(x.round_no?('R'+x.round_no+' · '):'')+'第 '+(x.issue_no||'-')+' 期 · 已消化</div><h3>'+esc(x.title)+'</h3><div class="newsText">'+esc(x.body||'')+'</div></div>';
   }).join(''):'<div class="empty">暂无历史快讯</div>';
 }
 
@@ -901,33 +934,119 @@ async function boot(){
 
 /* ---------- 后台列表骨架 ---------- */
 function buildAdminLists(){
-  $('impactEditor').innerHTML=Array.from({length:10},function(_,i){
-    return '<div class="impactRow"><div class="code" style="width:26px;height:26px;font-size:8px">'+String(i+1).padStart(2,'0')+'</div>'+
-      '<span class="impactName">--</span><input class="impact-input" type="number" step="0.5" value="0"></div>';
-  }).join('');
-  $('tailGrid').innerHTML=Array.from({length:10},function(_,d){
-    return '<div class="tail"><b>'+d+'</b><input type="number" min="0" value="0"></div>';
-  }).join('');
   $('manualStock').innerHTML=Array.from({length:10},function(_,i){
     return '<option value="'+i+'">'+String(i+1).padStart(2,'0')+'</option>';
   }).join('');
 }
 function fillAdminNames(){
-  var names=document.querySelectorAll('.impactName');
-  S.stocks.forEach(function(st,i){if(names[i])names[i].textContent=st.name});
   var opts=$('manualStock').querySelectorAll('option');
   S.stocks.forEach(function(st,i){if(opts[i])opts[i].textContent=st.code+' '+st.name});
 }
-function previewDraw(){
-  var prize=Number($('prize').value)||0,lines=[];
-  document.querySelectorAll('.tail input').forEach(function(inp,d){
-    var n=Number(inp.value)||0;
-    if(n&&S.stocks.length){
-      var i=d===0?9:d-1;
-      if(S.stocks[i])lines.push('尾号 '+d+' × '+n+' 人 → '+esc(S.stocks[i].name)+' +'+prize+'%');
-    }
+
+/* ---------- 快讯：整轮批量 ---------- */
+function normCode(v){
+  var s=String(v==null?'':v).replace(/[^0-9]/g,'');
+  if(!s)return '';
+  if(s==='0')return '10';
+  if(s.length===1)return '0'+s;
+  return s;
+}
+function stockByCode(code){
+  for(var i=0;i<S.stocks.length;i++){
+    if(String(S.stocks[i].code)===String(code))return S.stocks[i];
+  }
+  return null;
+}
+function parseNewsBatch(){
+  var rows=[];
+  String($('newsBatch').value||'').split(/\n+/).forEach(function(raw){
+    var line=raw.trim();
+    if(!line||line.charAt(0)==='#'||line.charAt(0)==='·')return;
+    var p=line.split('|');
+    if(p.length<3){rows.push({bad:'缺少分段：至少要有「标题 | 正文 | 影响」三段'});return}
+    var title=p[0].trim(),body=p[1].trim(),impText=(p[2]||'').trim();
+    var dur=Math.max(1,Math.min(30,Number(String(p[3]||'5').replace(/[^0-9.]/g,''))||5));
+    var impacts={},list=[],bad=null;
+    if(!title){bad='标题为空'}
+    if(!body){bad=(bad?bad+'，':'')+'正文为空'}
+    impText.split(/[,，;；\s]+/).forEach(function(tk){
+      if(!tk)return;
+      var m=tk.match(/^([0-9]{1,2})\s*[:：]\s*([+-]?[0-9.]+)%?$/);
+      if(!m){bad=(bad?bad+'；':'')+'影响「'+tk+'」写法不对，应形如 01:+6';return}
+      var code=normCode(m[1]),st=stockByCode(code);
+      if(!st){bad=(bad?bad+'；':'')+'找不到公司代码 '+m[1];return}
+      var pct=Number(m[2])||0;
+      if(pct){impacts[st.id]=pct;list.push({code:code,name:st.name,pct:pct})}
+    });
+    rows.push({bad:bad,title:title,body:body,impacts:impacts,list:list,dur:dur});
   });
-  $('drawPreview').innerHTML=lines.length?lines.join('<br>'):'填写后在此预览影响公司。';
+  return rows;
+}
+function renderNewsPreview(rows){
+  var box=$('newsPreview');
+  if(!rows.length){box.innerHTML='<div class="muted">还没有内容。按「标题 | 正文 | 影响」一行一条粘贴，然后点解析预览。</div>';return 0}
+  var agg={},bad=0,h='';
+  rows.forEach(function(r,i){
+    if(r.bad){bad++;h+='<div class="bzRow"><div><div class="k">第 '+(i+1)+' 条 · 有误</div><div style="color:#e0605f">'+esc(r.bad)+'</div></div></div>';return}
+    var ps=r.list.slice().sort(function(a,b){return b.pct-a.pct});
+    var top=ps.length?ps.reduce(function(a,b){return Math.abs(b.pct)>Math.abs(a.pct)?b:a}):null;
+    r.list.forEach(function(x){agg[x.name]=(agg[x.name]||0)+x.pct});
+    h+='<div class="bzRow"><div><div class="k">第 '+(i+1)+' 条 · 持续 '+r.dur+' 分钟 · '+r.list.length+' 家受影响</div>'+
+      '<div style="color:#f0e7d5;font-size:12px;line-height:1.5">'+esc(r.title)+'</div>'+
+      (ps.length?'<div style="font-size:10px;color:#9e9584;margin-top:3px">'+ps.map(function(x){return esc(x.name)+' '+(x.pct>0?'+':'')+x.pct+'%'}).join(' · ')+'</div>':'<div style="font-size:10px;color:#8b8272;margin-top:3px">本条不影响行情（烟雾弹）</div>')+
+      '</div><div style="'+(top?(top.pct>=0?'color:#e0605f':'color:#33a07f'):'color:#8b8272')+';font-weight:600;white-space:nowrap;font-size:11px">'+
+      (top?((top.pct>0?'+':'')+top.pct+'%'):'—')+'</div></div>';
+  });
+  var hot=Object.keys(agg).filter(function(k){return Math.abs(agg[k]/5)>10});
+  if(hot.length){
+    h+='<div class="bzWarn">本轮合计影响偏大（加成不再封顶，会真的走这么快）：'+
+      hot.map(function(k){return esc(k)+' 合计 '+(agg[k]>0?'+':'')+agg[k].toFixed(1)+'% ≈ 每分钟 '+(agg[k]/5).toFixed(1)+'%'}).join('；')+
+      '。确认不是手误再发布。</div>';
+  }
+  box.innerHTML=h;
+  return bad;
+}
+var newsRows=[];
+function refreshNewsPreview(){
+  newsRows=parseNewsBatch();
+  var bad=renderNewsPreview(newsRows);
+  return {rows:newsRows,bad:bad};
+}
+
+/* ---------- 抽奖：尾号 → 占比 ---------- */
+var drawRows=[];
+function analyzeDraw(){
+  var prize=Number($('prize').value)||0;
+  var counts={},total=0,ignored=0;
+  String($('tailInput').value||'').split(/[^0-9]+/).forEach(function(t){
+    if(t==='')return;
+    var n=Number(t);
+    if(!(n>=0&&n<=9)){ignored++;return}
+    counts[n]=(counts[n]||0)+1;total++;
+  });
+  var tails=Object.keys(counts);
+  if(!tails.length){
+    $('drawPreview').innerHTML='<div class="muted">还没有尾号。把本轮中奖号码的尾号粘进来，几个人就贴几个数字。</div>';
+    drawRows=[];
+    return;
+  }
+  var max=Math.max.apply(null,tails.map(function(k){return counts[k]}));
+  tails.sort(function(a,b){return counts[b]-counts[a]});
+  var h='<div class="drawTbl"><span class="h">尾号</span><span class="h">对应公司</span><span class="h" style="text-align:right">人数</span><span class="h" style="text-align:right">涨幅%</span></div>';
+  var body='';
+  drawRows=tails.map(function(t){
+    var st=stockByCode(normCode(t));
+    var pct=Math.round(prize*counts[t]/max*100)/100;
+    body+='<div class="drawTbl"><b style="color:var(--gold2)">'+t+'</b>'+
+      '<span>'+esc(st?st.name:'--')+' <small style="color:#8b8272">'+(st?st.code:'')+'</small></span>'+
+      '<span style="text-align:right">'+counts[t]+'</span>'+
+      '<input type="number" step="0.5" data-tail="'+t+'" value="'+pct+'"></div>';
+    return {tail:t,count:counts[t],pct:pct};
+  });
+  $('drawPreview').innerHTML=h+body+
+    '<div class="muted" style="margin-top:8px">共 '+total+' 人 · '+tails.length+' 个尾号'+
+    (ignored?' · 已忽略 '+ignored+' 个非法尾号':'')+
+    ' · 满额 '+prize+'%（人数最多的尾号吃满，其余按人数等比例）；表格里的涨幅可以直接改。</div>';
 }
 
 /* ---------- 绑定 ---------- */
@@ -980,32 +1099,54 @@ $('pauseMarket').onclick=function(){adminCall('pause').then(function(){toast('�
 $('closeMarket').onclick=function(){if(!confirm('确认进入 5 分钟收盘倒计时？'))return;adminCall('closing').then(function(){toast('已进入收盘倒计时')}).catch(function(e){toast(e.message)})};
 $('forceTick').onclick=function(){adminCall('tick').then(function(){toast('已立即结算一次')}).catch(function(e){toast(e.message)})};
 $('endNews').onclick=function(){adminCall('end_news').then(function(){toast('已结束当前快讯')}).catch(function(e){toast(e.message)})};
-$('publishNews').onclick=function(){
-  var title=$('newsTitleEdit').value.trim(),body=$('newsBodyEdit').value.trim();
-  if(!title||!body)return toast('请填写标题和正文');
-  var impacts={},any=false;
-  document.querySelectorAll('.impact-input').forEach(function(inp,i){
-    var v=Number(inp.value)||0;
-    if(v&&S.stocks[i]){impacts[S.stocks[i].id]=v;any=true}
-  });
-  if(!any)return toast('请至少给一家公司填写影响百分比');
-  adminCall('news',{title:title,body:body,impacts:impacts,duration_min:5})
-    .then(function(){toast('快讯已发布');$('newsTitleEdit').value='';$('newsBodyEdit').value=''})
-    .catch(function(e){toast(e.message)});
+$('parseNews').onclick=function(){
+  var r=refreshNewsPreview();
+  if(!r.rows.length)return toast('没有可解析的内容');
+  toast(r.bad?('解析出 '+r.rows.length+' 条，其中 '+r.bad+' 条有误'):('已解析 '+r.rows.length+' 条，确认无误后发布'));
 };
+$('publishBatch').onclick=async function(){
+  var r=refreshNewsPreview();
+  var ok=r.rows.filter(function(x){return !x.bad});
+  if(!ok.length)return toast('没有可发布的条目，先检查一下格式');
+  if(r.bad&&!confirm('有 '+r.bad+' 条格式有误，只会发布正常的 '+ok.length+' 条，继续？'))return;
+  var round=Math.max(1,Number($('newsRound').value)||1),done=0,err=null;
+  for(var i=0;i<ok.length;i++){
+    try{
+      await adminCall('news',{
+        title:ok[i].title,body:ok[i].body,impacts:ok[i].impacts,
+        duration_min:ok[i].dur,round_no:round
+      });
+      done++;
+    }catch(e){err=e.message||String(e);break}
+  }
+  if(err){toast('发布到第 '+(done+1)+' 条时失败：'+err);return}
+  toast('第 '+round+' 轮共 '+done+' 条已同时放出');
+  logIt('快讯 第'+round+'轮 '+done+' 条');
+  $('newsBatch').value='';newsRows=[];
+  renderNewsPreview([]);
+  $('newsRound').value=Math.min(20,round+1);
+};
+$('analyzeDraw').onclick=analyzeDraw;
+$('tailInput').oninput=function(){if(drawRows.length)analyzeDraw()};
+$('prize').oninput=function(){if(drawRows.length)analyzeDraw()};
 $('manualApply').onclick=function(){
   var st=S.stocks[Number($('manualStock').value)];if(!st)return toast('请选择公司');
   adminCall('impact',{stock_id:st.id,pct:Number($('manualPct').value)||0}).then(function(){toast('已执行调整')}).catch(function(e){toast(e.message)});
 };
-$('clearTails').onclick=function(){document.querySelectorAll('.tail input').forEach(function(i){i.value='0'});previewDraw()};
+$('clearTails').onclick=function(){$('tailInput').value='';drawRows=[];analyzeDraw()};
 $('triggerDraw').onclick=function(){
-  var tails=[],any=false;
-  document.querySelectorAll('.tail input').forEach(function(i){var n=Number(i.value)||0;tails.push(n);if(n>0)any=true});
-  if(!any)return toast('请先填写尾号人数');
-  adminCall('draw',{tails:tails,prize:Number($('prize').value)||0}).then(function(){toast('抽奖行情已发布')}).catch(function(e){toast(e.message)});
+  if(!drawRows.length)return toast('请先点「分析占比」');
+  var pcts={},nonzero=0;
+  document.querySelectorAll('#drawPreview input[data-tail]').forEach(function(inp){
+    var v=Number(inp.value)||0;
+    pcts[inp.dataset.tail]=v;
+    if(v)nonzero++;
+  });
+  if(!nonzero)return toast('所有尾号的涨幅都是 0');
+  adminCall('draw',{pcts:pcts,prize:Number($('prize').value)||0})
+    .then(function(){toast('抽奖行情已发布')})
+    .catch(function(e){toast(e.message)});
 };
-$('tailGrid').addEventListener('input',previewDraw);
-$('prize').addEventListener('input',previewDraw);
 
 buildAdminLists();
 setInterval(tickClock,1000);
