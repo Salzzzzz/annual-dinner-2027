@@ -991,6 +991,24 @@
     }
   };
 
+  // 联机版不再弹演示密码框：连点标题 5 次直接按服务端 is_admin 判断能否进后台。
+  // 否则主持人会误以为要输入本地演示密码，或看到与真实权限不符的状态。
+  let adminTaps = 0;
+  let adminTapTimer = null;
+  const adminSecretOnline = () => {
+    adminTaps++;
+    clearTimeout(adminTapTimer);
+    adminTapTimer = setTimeout(() => {
+      adminTaps = 0;
+    }, 1800);
+    if (adminTaps >= 5) {
+      adminTaps = 0;
+      $('adminEnter').onclick();
+    }
+  };
+  $('loginTitle').onclick = adminSecretOnline;
+  $('secretTitle').onclick = adminSecretOnline;
+
   $('flashCard').onclick = () => {
     renderDbNewsSheet();
     showSheet('newsSheet');
@@ -1012,6 +1030,65 @@
   const sessionResult = await sb.auth.getSession();
   const session = sessionResult.data ? sessionResult.data.session : null;
 
+  // 统一登录后不再显示独立登录框：直接用门户身份静默进入。
+  function autoIdentity() {
+    try {
+      return window.EVENT_AUTH && window.EVENT_AUTH.get ? window.EVENT_AUTH.get() : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function showEntering(au) {
+    $('loginView').classList.add('hidden');
+    let box = document.getElementById('evtEntering');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'evtEntering';
+      document.body.appendChild(box);
+    }
+    box.style.cssText = [
+      'position:fixed', 'inset:0', 'z-index:12000',
+      'display:flex', 'align-items:center', 'justify-content:center',
+      'background:#1c2a24', 'color:#e8dcc0', 'padding:24px',
+      'font-family:system-ui,-apple-system,"Segoe UI",sans-serif', 'text-align:center',
+    ].join(';');
+    box.innerHTML =
+      '<div><div style="font-size:23px;letter-spacing:3px;margin-bottom:10px">羊市风云</div>' +
+      '<div style="font-size:12px;letter-spacing:1px;opacity:.85">正在以 ' +
+      escapeHtml(String(au.name || au.eid || '')) + ' 进入市场…</div></div>';
+    return box;
+  }
+
+  function showEnterFail(message) {
+    let box = document.getElementById('evtEntering');
+    if (!box) box = showEntering({ name: '', eid: '' });
+    box.innerHTML =
+      '<div style="max-width:360px;width:100%">' +
+      '<div style="font-size:19px;margin-bottom:12px">暂时无法进入羊市风云</div>' +
+      '<div style="font-size:12px;line-height:1.8;opacity:.85">' +
+      escapeHtml(String(message || '登录失败')) +
+      '</div>' +
+      '<div style="font-size:11px;line-height:1.7;opacity:.55;margin-top:10px">' +
+      '如果反复失败，可能是该工号尚未在羊市风云后台开通，请联系管理员。</div>' +
+      '<div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap">' +
+      '<a href="../portal.html" style="padding:10px 18px;border-radius:999px;background:#c8a94f;color:#1c2a24;text-decoration:none;font-size:13px">返回门户</a>' +
+      '<button id="evtEnterRetry" style="padding:10px 18px;border-radius:999px;background:transparent;border:1px solid #c8a94f;color:#e8dcc0;font-size:13px;cursor:pointer">重试</button>' +
+      '<button id="evtEnterAdmin" style="padding:10px 18px;border-radius:999px;background:transparent;border:1px solid rgba(232,220,192,.3);color:#e8dcc0;font-size:13px;cursor:pointer">管理员登录</button>' +
+      '</div></div>';
+    const retry = document.getElementById('evtEnterRetry');
+    if (retry) retry.onclick = () => location.reload();
+    const admin = document.getElementById('evtEnterAdmin');
+    if (admin)
+      admin.onclick = () => {
+        box.remove();
+        // 首屏隐藏登录框的样式要先撤掉，否则管理员也看不到手动登录入口。
+        const autoStyle = document.getElementById('evtAutoLoginStyle');
+        if (autoStyle) autoStyle.remove();
+        $('loginView').classList.remove('hidden');
+      };
+  }
+
   if (session && session.user) {
     uid = session.user.id;
     try {
@@ -1022,7 +1099,37 @@
       showLogin();
     }
   } else {
-    showLogin();
+    const au = autoIdentity();
+    if (au && au.eid) {
+      showEntering(au);
+      try {
+        // 登录凭证口径：工号是唯一身份，姓名只是展示。
+        // 但羊市风云后台是按「工号 + 标准姓名」校验的，所以这里优先用名单里的
+        // 标准姓名登录（用户自己填的昵称可能与之不同，直接传会被拒）。
+        const official =
+          (window.EVENT_ROSTER_MAP && window.EVENT_ROSTER_MAP[au.eid]) || '';
+        let profile = null;
+        try {
+          profile = await apiLogin(official || au.name || au.eid, au.eid);
+        } catch (firstError) {
+          // 兼容历史账号：名单姓名对不上时，再用门户昵称重试一次。
+          const alt = String(au.name || '').trim();
+          if (alt && alt !== official) {
+            profile = await apiLogin(alt, au.eid);
+          } else {
+            throw firstError;
+          }
+        }
+        const box = document.getElementById('evtEntering');
+        if (box) box.remove();
+        await enter(profile);
+      } catch (error) {
+        await sb.auth.signOut().catch(() => {});
+        showEnterFail(error.message || '登录失败');
+      }
+    } else {
+      showLogin();
+    }
   }
 
   setInterval(updateClock, 1000);

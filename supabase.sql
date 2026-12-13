@@ -113,7 +113,7 @@ create or replace function public.cm_submit(p_session text,p_name text,p_employe
 language plpgsql security definer set search_path=public as $$
 begin
   if not (select is_open from public.cm_control where id=1) then raise exception '挑战暂未开放'; end if;
-  if not public.event_check_employee(p_name,p_employee_id) then raise exception '姓名或工号不在名单中'; end if;
+  if not public.event_check_employee(p_name,p_employee_id) then raise exception '工号不在名单中，请核对（注意前导零）'; end if;
   insert into public.cm_scores(session_id,name,employee_id,score,accuracy)
   values(coalesce(nullif(trim(p_session),''),'main'),left(trim(p_name),20),left(trim(p_employee_id),30),greatest(0,p_score),greatest(0,least(100,p_acc)))
   on conflict(session_id,employee_id) do update set
@@ -172,7 +172,7 @@ language plpgsql security definer set search_path=public as $$
 declare v_ids int[];
 begin
   if not (select is_open from public.vote_control where id=1) then raise exception '投票尚未开放'; end if;
-  if not public.event_check_employee(p_name,p_employee_id) then raise exception '姓名或工号不在名单中'; end if;
+  if not public.event_check_employee(p_name,p_employee_id) then raise exception '工号不在名单中，请核对（注意前导零）'; end if;
   if exists(select 1 from public.vote_ballots where employee_id=trim(p_employee_id)) then raise exception '该工号已完成投票，不能改票'; end if;
   if p_program_ids is null or cardinality(p_program_ids)<>3 then raise exception '请选择 3 个节目'; end if;
   select array_agg(distinct x) into v_ids from unnest(p_program_ids) x;

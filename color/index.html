@@ -65,15 +65,15 @@ button{background:linear-gradient(90deg,#8a6c2e,#d4af55);color:#0b0b0d;font-weig
     <button class="secondary" id="homeBtn">返回首页</button><button id="againBtn">再来一次</button>
   </section>
 </div>
-<script src="../roster.js"></script>
-<script src="../auth.js"></script>
+<script src="../roster.js?v=3"></script>
+<script src="../auth.js?v=3"></script>
 <script src="../vendor/supabase-js.js"></script>
 <script src="../config.js"></script>
 <script>
 (function(){
 'use strict';
 var AU=window.EVENT_AUTH.require('../');if(!AU)return;
-window.EVENT_AUTH.bar('../');
+window.EVENT_AUTH.bar('../', null, '../portal.html');
 var C=[['红色','#ef4444'],['蓝色','#3b82f6'],['绿色','#22c55e'],['黄色','#facc15'],['紫色','#a855f7'],['橙色','#f97316'],['粉色','#ec4899'],['青色','#06b6d4']];
 var demo=window.EVENT_IS_DEMO&&window.EVENT_IS_DEMO(),cfg=window.EVENT_CONFIG||{};
 var sb=null;if(!demo&&window.supabase&&cfg.supabaseUrl){sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey)}
