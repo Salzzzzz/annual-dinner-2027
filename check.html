@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>线上文件自检 · 2027 年会</title>
+<style>
+:root{--gold:#c9a86a;--gold2:#e2c88f;--bg:#0d0c0a;--line:#ffffff14;--paper:#efe6d2}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1a1610,#0d0c0a 60%);color:var(--paper);
+ font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:22px 14px 60px;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:19px;letter-spacing:.14em;margin:0 0 6px;font-weight:600;color:var(--gold2)}
+.sub{font-size:11px;color:#8d8474;letter-spacing:.1em;margin-bottom:18px}
+.verdict{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;
+ background:linear-gradient(160deg,#17130d,#0f0f11);font-size:14px;line-height:1.7}
+.verdict b{display:block;font-size:16px;margin-bottom:6px;letter-spacing:.04em}
+.ok b{color:#63c79b}.bad b{color:#e0605f}.wait b{color:var(--gold2)}
+.verdict .hint{font-size:12px;color:#9c9282;margin-top:8px}
+.row{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border:1px solid var(--line);
+ border-radius:11px;margin-bottom:8px;background:#ffffff05;font-size:13px}
+.row .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;margin-top:5px;background:#6b6357}
+.row.pass .dot{background:#63c79b;box-shadow:0 0 8px #63c79b88}
+.row.fail .dot{background:#e0605f;box-shadow:0 0 8px #e0605f88}
+.row.miss .dot{background:#6b6357}
+.row .body{flex:1;min-width:0}
+.row .name{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--gold2);word-break:break-all}
+.row .desc{font-size:11px;color:#8d8474;margin-top:2px}
+.row .meta{font-size:11px;color:#9c9282;margin-top:5px;font-variant-numeric:tabular-nums}
+.row .meta em{color:#e0605f;font-style:normal}
+.row .state{font-size:11px;flex:0 0 auto;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:#9c9282}
+.row.pass .state{color:#63c79b;border-color:#63c79b44}
+.row.fail .state{color:#e0605f;border-color:#e0605f44}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button,a.btn{font:inherit;font-size:13px;padding:11px 20px;border-radius:24px;border:1px solid var(--gold);
+ background:transparent;color:var(--gold2);text-decoration:none;cursor:pointer}
+button.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#171208;border:0;font-weight:600}
+pre{background:#0b0b0d;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:10px;
+ color:#8d8474;overflow:auto;max-height:200px;margin-top:14px;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>线上文件自检</h1>
+  <div class="sub">2027 年会 · 四入口游戏站</div>
+  <div class="verdict wait" id="verdict"><b>正在读取线上文件…</b><div class="hint">逐个文件比对大小，判断线上是不是最新版</div></div>
+  <div id="list"></div>
+  <div class="acts">
+    <button class="primary" onclick="run()">重新检测</button>
+    <button onclick="copyReport()">复制报告</button>
+    <a class="btn" href="./portal.html?v=5">去门户</a>
+  </div>
+  <pre id="raw" style="display:none"></pre>
+</div>
+<script>
+var EXPECT = [{"p":"stock/index.html","label":"羊市风云（主页面，本轮重写）","size":49135},{"p":"stock/config.js","label":"羊市风云（联机配置）","size":278},{"p":"auth.js","label":"全站账号条 / 登录记忆","size":5202},{"p":"roster.js","label":"员工名单（528 人）","size":22574},{"p":"portal.html","label":"门户","size":4691},{"p":"index.html","label":"登录页","size":5005},{"p":"quiz/index.html","label":"智速争锋","size":27411},{"p":"color/index.html","label":"色彩迷阵","size":11112},{"p":"vote/index.html","label":"节目投票","size":9911},{"p":"control/index.html","label":"导演控制台","size":14409},{"p":"admin/index.html","label":"节目管理后台","size":10788}];
+var ENC = new TextEncoder();
+var report = [];
+
+function byteLen(s){ return ENC.encode(s).length }
+
+async function probe(item){
+  var url = './' + item.p + '?t=' + Date.now();
+  var res, text;
+  try{ res = await fetch(url, {cache:'no-store'}); }
+  catch(e){ return {item:item, status:'miss', note:'请求失败（网络或被拦截）'} }
+  if(!res.ok) return {item:item, status:'miss', note:'HTTP ' + res.status + '，线上没有这个文件'};
+  text = await res.text();
+  var size = byteLen(text);
+  var out = {item:item, size:size, status: size===item.size ? 'pass' : 'fail'};
+  if(item.p === 'stock/index.html'){
+    out.hasBuild = text.indexOf('__YM_BUILD__') >= 0;
+    out.hasAdapter = text.indexOf('deploy-adapter') >= 0;
+    var m = text.match(/__YM_BUILD__\s*=\s*'([^']+)'/);
+    out.build = m ? m[1] : '';
+    if(out.hasAdapter || !out.hasBuild) out.status = 'fail';
+  }
+  return out;
+}
+
+function rowHtml(r){
+  var s = r.status, state = s==='pass'?'一致':(s==='fail'?'不一致':'缺失');
+  var meta = '';
+  if(r.size != null){
+    meta = '线上 ' + r.size.toLocaleString() + ' 字节 · 应为 ' + r.item.size.toLocaleString() + ' 字节';
+    if(s==='fail') meta += ' <em>← 差 ' + Math.abs(r.size - r.item.size).toLocaleString() + ' 字节</em>';
+    if(r.build) meta += '<br>线上版本号：<b style="color:var(--gold2)">' + r.build + '</b>';
+    if(r.hasAdapter) meta += ' <em>（仍含旧补丁 deploy-adapter）</em>';
+  } else {
+    meta = r.note || '';
+  }
+  return '<div class="row ' + s + '"><div class="dot"></div><div class="body">' +
+    '<div class="name">' + r.item.p + '</div><div class="desc">' + r.item.label + '</div>' +
+    '<div class="meta">' + meta + '</div></div><div class="state">' + state + '</div></div>';
+}
+
+async function run(){
+  var v = document.getElementById('verdict');
+  v.className = 'verdict wait';
+  v.innerHTML = '<b>正在读取线上文件…</b><div class="hint">请稍等</div>';
+  document.getElementById('list').innerHTML = '';
+  if(location.protocol === 'file:'){
+    v.className = 'verdict bad';
+    v.innerHTML = '<b>这个方法不能本地双击打开</b><div class="hint">必须从线上地址访问，例如 https://你的站点/check.html</div>';
+    return;
+  }
+  var out = [];
+  for(var i=0;i<EXPECT.length;i++){ out.push(await probe(EXPECT[i])) }
+  document.getElementById('list').innerHTML = out.map(rowHtml).join('');
+  var bad = out.filter(function(r){return r.status!=='pass'});
+  var staleStock = out.find(function(r){return r.item.p==='stock/index.html' && r.status==='fail'});
+  if(!bad.length){
+    v.className = 'verdict ok';
+    v.innerHTML = '<b>✓ 线上已是最新版本</b><div class="hint">全部 ' + out.length + ' 个文件与本地一致。如果页面还不对，是浏览器缓存：手机设置里清一次网站数据，或用无痕窗口打开。</div>';
+  } else if(staleStock){
+    v.className = 'verdict bad';
+    v.innerHTML = '<b>✗ 羊市风云还是旧文件</b><div class="hint">线上 <code>stock/index.html</code> 与新版不一致——' + (staleStock.hasAdapter?'里面还带着旧补丁 deploy-adapter.js。':'大小不符。') + '说明这个文件没有上传成功（或传到了别的目录）。请把本地 site/ 里的 stock/index.html 重新上传覆盖，再点『重新检测』。</div>';
+  } else {
+    v.className = 'verdict bad';
+    v.innerHTML = '<b>✗ 有 ' + bad.length + ' 个文件不是最新</b><div class="hint">按下面标红的文件，从本地 site/ 目录重新上传覆盖即可。</div>';
+  }
+  report = out.map(function(r){
+    return r.item.p + '  ' + (r.status==='pass'?'OK':(r.status==='fail'?'版本不符':'缺失')) +
+      (r.size != null ? '  线上' + r.size + '/应' + r.item.size : '  ' + (r.note||'')) + (r.build ? '  build=' + r.build : '');
+  });
+}
+
+function copyReport(){
+  var txt = '线上文件自检 ' + new Date().toLocaleString('zh-CN') + '\n' + report.join('\n');
+  var pre = document.getElementById('raw');
+  pre.style.display = 'block'; pre.textContent = txt;
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
+}
+run();
+</script>
+</body>
+</html>

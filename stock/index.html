@@ -145,6 +145,7 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
       <button id="bootRetry">重试</button>
       <button class="ghost" id="bootPortal" style="margin:0">返回门户</button>
     </div>
+    <div id="bootBuild" style="margin-top:14px;font-size:10px;letter-spacing:.08em;color:#6b6357">build</div>
   </div>
 
   <main id="playerView" class="hidden">
@@ -292,13 +293,25 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
 
 <div id="toast" style="position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:100001;max-width:88vw;background:rgba(11,11,13,.96);border:1px solid rgba(212,175,85,.5);color:#f2d58c;font-size:12px;line-height:1.5;padding:9px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;text-align:center"></div>
 
-<script src="../roster.js?v=4"></script>
-<script src="../auth.js?v=4"></script>
+<script src="../roster.js?v=5"></script>
+<script src="../auth.js?v=5"></script>
 <script src="../vendor/supabase-js.js"></script>
-<script src="./config.js?v=4"></script>
+<script src="./config.js?v=5"></script>
 <script>
 (function(){
 'use strict';
+var BUILD='v1.3 · 2026-12-13 17:20';
+window.__YM_BUILD__=BUILD;
+window.addEventListener('error',function(e){
+  try{
+    var b=document.getElementById('bootBuild');
+    var l=document.getElementById('bootLine');
+    if(b)b.textContent='build '+BUILD+' · 脚本异常 '+(e.lineno||'?')+' 行';
+    if(l&&document.getElementById('boot')&&!document.getElementById('boot').classList.contains('hidden')){
+      l.textContent='脚本错误：'+(e.message||'未知')+(e.filename?'（'+(e.filename.split('/').pop())+':'+e.lineno+'）':'');
+    }
+  }catch(_){}
+});
 var C=window.YM_DEPLOY_CONFIG||{};
 var AU=window.EVENT_AUTH.require('../');
 if(!AU)return;
@@ -738,6 +751,7 @@ function showBoot(title,line){
   $('bootTitle').textContent=title;
   $('bootLine').textContent=line;
   $('bootActions').classList.add('hidden');
+  $('bootBuild').textContent='build '+BUILD;
 }
 function fail(msg,title){
   $('boot').classList.remove('hidden');
@@ -745,6 +759,7 @@ function fail(msg,title){
   $('bootTitle').textContent=title||'暂时无法进入羊市风云';
   $('bootLine').textContent=msg||'登录失败';
   $('bootActions').classList.remove('hidden');
+  $('bootBuild').textContent='build '+BUILD;
   $('statusPill').textContent='未连接';
 }
 
