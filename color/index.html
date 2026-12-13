@@ -42,6 +42,7 @@ button{background:linear-gradient(90deg,#8a6c2e,#d4af55);color:#0b0b0d;font-weig
 .note{font-size:11px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6}
 .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:10px;color:var(--gold2)}
 </style>
+<link rel="stylesheet" href="../rank.css?v=7">
 </head>
 <body><div class="app">
   <div class="head"><div><div class="sub">ANNUAL CHALLENGE</div><div class="logo">色彩迷阵</div></div><div style="font-size:24px;color:var(--gold2)">⚡</div></div>
@@ -61,12 +62,12 @@ button{background:linear-gradient(90deg,#8a6c2e,#d4af55);color:#0b0b0d;font-weig
   </section>
   <section id="result" class="hidden">
     <div class="card" id="summary" style="text-align:center"></div>
-    <div class="card"><h3 style="color:var(--gold2);font-size:15px;font-weight:500">🏆 实时排行榜</h3><div id="ranking"></div></div>
+    <div class="card"><h3 style="color:var(--gold2);font-size:15px;font-weight:500">实时排行榜</h3><div id="ranking"></div></div>
     <button class="secondary" id="homeBtn">返回首页</button><button id="againBtn">再来一次</button>
   </section>
 </div>
-<script src="../roster.js?v=5"></script>
-<script src="../auth.js?v=5"></script>
+<script src="../roster.js?v=7"></script>
+<script src="../auth.js?v=7"></script>
 <script src="../vendor/supabase-js.js"></script>
 <script src="../config.js"></script>
 <script>
@@ -140,12 +141,16 @@ async function renderRank(){
     else{list=await rpc('cm_top',{p_session:session})}
   }catch(e){list=[]}
   var me=$('eid').value.trim(),h='';
-  if(!list.length){$('ranking').innerHTML='<div class="note">暂无成绩</div>';return}
+  var now=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  if(!list.length){$('ranking').innerHTML='<div class="rkWrap"><div class="rkRow"><span class="rkNo">—</span><div class="rkName">还没有成绩</div><span class="rkVal">--</span></div><div class="rkFoot">更新于 '+now+'</div></div>';return}
   list.forEach(function(r,i){
     var id=r.employee_id||r.id,acc=r.accuracy!=null?r.accuracy:r.acc;
-    h+='<div class="rankrow '+(id===me?'mine':'')+'"><span>'+(i<3?['①','②','③'][i]:i+1)+'</span><span>'+esc(r.name)+'<br><small>正确率 '+acc+'%</small></span><span class="note" style="text-align:center">'+esc(id)+'</span><b class="gold">'+r.score+'</b></div>';
+    h+='<div class="rkRow'+(id===me?' me':'')+'"><span class="rkNo">'+(i<3?['①','②','③'][i]:i+1)+'</span>'+
+      '<div class="rkName">'+esc(r.name)+'<span class="rkSub">'+esc(id)+' · 正确率 '+acc+'%</span></div>'+
+      '<span class="rkVal">'+r.score+'</span></div>';
   });
-  $('ranking').innerHTML=h;
+  $('ranking').innerHTML='<div class="rkWrap">'+h+
+    '<div class="rkFoot">Top '+list.length+' · 更新于 '+now+'</div></div>';
 }
 $('startBtn').onclick=start;$('againBtn').onclick=start;$('rankBtn').onclick=async function(){$('summary').innerHTML='排行榜';await renderRank();screens('result')};
 $('homeBtn').onclick=function(){screens('home')};

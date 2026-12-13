@@ -129,13 +129,28 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
 .tail input{margin:4px 0 0;padding:5px;font-size:12px;text-align:center;border-radius:7px}
 .logBox{max-height:200px;overflow:auto;font-size:10px;line-height:1.9;color:#9e9584;background:#0b0b0dcc;border:1px solid #ffffff10;border-radius:11px;padding:10px;margin-top:8px}
 .logBox b{color:var(--gold2);font-weight:600}
+.headR{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.mini{width:auto;min-height:0;margin:0;padding:6px 11px;border-radius:999px;background:#ffffff0a;border:1px solid var(--line);color:var(--gold2);font-size:11px;letter-spacing:.04em}
+.mini:active{background:#ffffff18}
+.qbtns{display:flex;gap:8px;margin-top:9px}
+.qbtns button{flex:1;width:auto;margin:0;padding:10px 0;font-size:12px;border-radius:11px;background:#ffffff0a;border:1px solid var(--line);color:#cabfa7}
+.qbtns button.hi{border-color:var(--gold);color:var(--gold2);background:#d4af5514}
+.qbtns button:active{background:#ffffff1c}
+.pl{font-size:10px;letter-spacing:.02em}
+.pl.up{color:var(--up)}
+.pl.down{color:var(--down)}
+.holdTop{display:flex;justify-content:space-between;align-items:center;padding:10px 4px 12px;font-size:11px;color:#9e9584;border-bottom:1px solid var(--line);margin-bottom:6px}
+.holdTop b{font-size:14px;color:var(--gold2)}
+.rankFoot{position:sticky;bottom:0;z-index:2;background:linear-gradient(180deg,#12100d00,#100e0b 30%);padding-top:10px}
+.rankFoot .rankRow{background:#d4af5512;border:1px solid var(--line);border-radius:10px}
+.rkTime{font-size:10px;color:#6f685b;text-align:right;margin-top:10px;letter-spacing:.04em}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="head">
     <div><div class="sub">YANG MARKET</div><div class="logo" id="pageTitle">羊市风云</div></div>
-    <div class="pill" id="statusPill">连接中…</div>
+    <div class="headR"><button class="mini" id="rulesBtn">玩法</button><div class="pill" id="statusPill">连接中…</div></div>
   </div>
 
   <div id="boot" class="card boot">
@@ -199,6 +214,11 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
   <div class="ranges"><button data-m="15" class="on">15分</button><button data-m="60">60分</button></div>
   <div class="seg"><button id="buyTab" class="on buy">买入</button><button id="sellTab" class="sell">卖出</button></div>
   <input id="tradeAmount" type="number" inputmode="decimal" placeholder="买入金额（元）">
+  <div class="qbtns" id="quickBtns">
+    <button data-q="0.25">25%</button>
+    <button data-q="0.5">50%</button>
+    <button data-q="1" class="hi">全部</button>
+  </div>
   <div class="tradeInfo"><span id="tradeEstimate">--</span><span id="tradeCash">--</span></div>
   <div class="quota" id="tradeQuota">本分钟：买入 可用 · 卖出 可用</div>
   <button id="submitTrade">确认买入</button>
@@ -215,11 +235,17 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
   <button class="close" id="rulesClose">×</button>
   <h3 class="sec">羊市风云 · 玩法</h3>
   <div class="newsText">
-    · 初始资金 ¥10,000，收市按总资产排名。<br>
-    · 行情每 5 秒更新，同一只股票每分钟只能买一次、卖一次。<br>
-    · 单只股票持仓不超过总资产的 50%。<br>
-    · 市场快讯会分批释放影响，真假需要自己判断。<br>
-    · 抽奖环节的行情同样通过快讯释放，注意时点。
+    <b>目标</b>：用 ¥10,000 起始资金交易 10 家公司，收市时总资产最高者获胜（现金 + 持仓市值）。<br><br>
+    <b>交易</b>：<br>
+    · 买入按金额、卖出按股数；同一只股票每分钟最多买 1 次、卖 1 次。<br>
+    · 单只股票持仓市值不得超过你当前总资产的 50%。<br>
+    · 档位按钮 25% / 50% / 全部 会自动按"可用现金"和"50% 上限"取其较小值。<br><br>
+    <b>行情</b>：<br>
+    · 价格持续波动，每 5 秒刷新；点进公司可看最近 15 / 60 分钟走势。<br>
+    · 市场快讯会成批放出，<b>真假混杂</b>，看完自己判断再动手。<br>
+    · 快讯与抽奖带来的涨跌是<b>额外加成</b>，不受日常波动幅度限制。<br><br>
+    <b>抽奖</b>：每轮抽奖公布的中奖号码，其<b>尾号</b>对应股票编号；某个尾号中奖的人越多，对应那只股票涨得越多，奖项越大涨得越猛。<br><br>
+    <b>收市</b>：宣布闭市后有 5 分钟倒计时，倒计时结束停止交易，按总资产结算。
   </div>
   <button id="rulesOk" style="margin-top:16px">知道了</button>
 </div>
@@ -293,10 +319,10 @@ h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
 
 <div id="toast" style="position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:100001;max-width:88vw;background:rgba(11,11,13,.96);border:1px solid rgba(212,175,85,.5);color:#f2d58c;font-size:12px;line-height:1.5;padding:9px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;text-align:center"></div>
 
-<script src="../roster.js?v=5"></script>
-<script src="../auth.js?v=5"></script>
+<script src="../roster.js?v=7"></script>
+<script src="../auth.js?v=7"></script>
 <script src="../vendor/supabase-js.js"></script>
-<script src="./config.js?v=5"></script>
+<script src="./config.js?v=7"></script>
 <script>
 (function(){
 'use strict';
@@ -332,7 +358,7 @@ if(!C.SUPABASE_URL||!C.SUPABASE_PUBLISHABLE_KEY||String(C.SUPABASE_PUBLISHABLE_K
 
 var sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 
-var S={game:null,uid:null,profile:null,cash:0,stocks:[],hold:{},status:'waiting',endsAt:null,closingAt:null,tickNo:0,trades:0,news:null,history:[],rank:[],myRank:null,offset:0,current:0,side:'buy',detail:15,busy:false};
+var S={game:null,uid:null,profile:null,cash:0,stocks:[],hold:{},status:'waiting',endsAt:null,closingAt:null,tickNo:0,trades:0,news:null,history:[],rank:[],myRank:null,offset:0,current:0,side:'buy',detail:15,busy:false,avgCost:{},rankAt:0};
 var pollTimer=null,rankTimer=null,polling=false,rankLoading=false,pollErr=0,logs=[],usedMinute={};
 
 /* ---------- 登录 ---------- */
@@ -355,6 +381,25 @@ async function loadProfile(){
   var r=await sb.from('player_profiles').select('*').eq('user_id',S.uid).single();
   if(r.error)return null;
   return r.data;
+}
+/* 用成交记录反推加权平均成本（移动平均法：卖出不改变均价） */
+async function loadOrders(){
+  if(!S.game||!S.uid)return;
+  try{
+    var r=await sb.from('orders').select('stock_id,side,quantity,total_cents,created_at')
+      .eq('game_id',S.game.id).eq('user_id',S.uid).order('created_at',{ascending:true});
+    if(r.error||!Array.isArray(r.data))return;
+    var bq={},bc={};
+    r.data.forEach(function(o){
+      if(o.side!=='buy')return;
+      var id=o.stock_id,q=Number(o.quantity||0);
+      bq[id]=(bq[id]||0)+q;bc[id]=(bc[id]||0)+Number(o.total_cents||0);
+    });
+    var avg={};
+    Object.keys(bq).forEach(function(id){if(bq[id]>0&&bc[id]>0)avg[id]=bc[id]/bq[id]/100});
+    S.avgCost=avg;
+    renderHold();
+  }catch(e){}
 }
 
 /* ---------- 数据 ---------- */
@@ -444,13 +489,16 @@ async function pollSnapshot(){
   }catch(e){if(++pollErr===2)toast('网络不稳定，行情正在自动重试…')}
   finally{polling=false}
 }
-async function refreshRank(){
+async function refreshRank(force){
   if(!S.game||rankLoading||document.visibilityState==='hidden')return;
+  var visible=$('rankPanel')&&$('rankPanel').classList.contains('on');
+  if(!force&&!visible&&Date.now()-S.rankAt<45000)return;
   rankLoading=true;
   try{
     var r=await Promise.all([sb.rpc('get_leaderboard',{p_game_id:S.game.id,p_limit:100}),sb.rpc('get_my_rank',{p_game_id:S.game.id})]);
     if(!r[0].error)S.rank=r[0].data||[];
     if(!r[1].error)S.myRank=(r[1].data&&r[1].data[0])||null;
+    S.rankAt=Date.now();
     renderRank();renderAsset();
   }catch(e){}
   finally{rankLoading=false}
@@ -458,8 +506,8 @@ async function refreshRank(){
 function startPolling(){
   stopPolling();
   pollTimer=setInterval(pollSnapshot,5000);
-  rankTimer=setInterval(refreshRank,45000);
-  pollSnapshot();refreshRank();
+  rankTimer=setInterval(function(){refreshRank()},8000);
+  pollSnapshot();refreshRank(true);
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState==='visible'){pollSnapshot();refreshRank()}
   });
@@ -533,9 +581,26 @@ function renderHold(){
   var list=$('holdList');if(!list)return;
   var rows=S.stocks.map(function(st,i){return {st:st,i:i,q:S.hold[i]||0}}).filter(function(r){return r.q>0});
   if(!rows.length){list.innerHTML='<div class="empty">当前暂无持仓，去行情里选一家公司</div>';return}
-  list.innerHTML=rows.map(function(r){
+  var sumPl=0,known=0;
+  rows.forEach(function(r){
+    var avg=Number(S.avgCost[r.st.id])||0;
+    if(avg>0){sumPl+=(r.st.price-avg)*r.q;known++}
+  });
+  var sumCls=sumPl>=0?'up':'down';
+  var head='<div class="holdTop"><span>持仓 <b>'+rows.length+'</b> 只</span>'+
+    '<span>浮动盈亏 <b class="pl '+sumCls+'">'+(known?(sumPl>=0?'+':'-')+money(Math.abs(sumPl)):'--')+'</b></span></div>';
+  list.innerHTML=head+rows.map(function(r){
+    var avg=Number(S.avgCost[r.st.id])||0;
+    var mv=r.q*r.st.price;
+    var pl=avg>0?(r.st.price-avg)*r.q:0;
+    var pct=avg>0?(r.st.price/avg-1)*100:0;
+    var cls=pl>=0?'up':'down';
+    var cost=avg>0
+      ?'成本 '+avg.toFixed(2)+' · 盈亏 <span class="pl '+cls+'">'+(pl>=0?'+':'-')+money(Math.abs(pl))+'（'+(pct>=0?'+':'')+pct.toFixed(1)+'%）</span>'
+      :'成本统计中…';
     return '<div class="holdRow"><div class="code">'+esc(r.st.code)+'</div>'+
-      '<div><b>'+esc(r.st.name)+'</b><span class="ind">'+r.q+' 股 · '+money(r.q*r.st.price)+'</span></div>'+
+      '<div><b>'+esc(r.st.name)+'</b><span class="ind">'+r.q+' 股 · 市值 '+money(mv)+'</span>'+
+      '<span class="ind">'+cost+'</span></div>'+
       '<button class="sellBtn" data-sell="'+r.i+'">卖出</button></div>';
   }).join('');
   list.querySelectorAll('[data-sell]').forEach(function(btn){
@@ -556,19 +621,23 @@ function renderRank(){
   else if(gapPct<5)msg='已经咬住头羊了，再来一波！';
   else if(gapPct<15)msg='已经能看到头羊了，下一波别掉队。';
   else msg='头羊跑得有点远，先冲进前排再说。';
-  var top=rows.slice(0,20);
-  if(me&&!top.some(function(r){return r.user_id===S.uid}))top.push(me);
-  var body=top.length?top.map(function(r){
+  var top=rows.slice(0,30);
+  var inTop=top.some(function(r){return r.user_id===S.uid});
+  function rowHtml(r){
     var isMe=r.user_id===S.uid;
     return '<div class="rankRow '+(isMe?'me':'')+'"><b>'+String(r.rank).padStart(2,'0')+'</b>'+
       '<span class="rname">'+esc(r.display_name)+(isMe?'（我）':'')+'</span>'+
       '<span class="rval">'+money(Number(r.total_cents)/100)+'</span></div>';
-  }).join(''):'<div class="empty">排行榜正在生成</div>';
+  }
+  var body=top.length?top.map(rowHtml).join(''):'<div class="empty">排行榜正在生成</div>';
+  var foot=(me&&!inTop)?('<div class="rankFoot">'+rowHtml(me)+'</div>'):'';
+  var at=S.rankAt?new Date(S.rankAt).toLocaleTimeString('zh-CN',{hour12:false}):'--:--:--';
   box.innerHTML='<div class="lbl">我的战况</div><div class="no">'+(me?('#'+me.rank):'--')+'</div>'+
     '<div class="gold" style="font-size:13px">'+money(mine)+'</div>'+
     '<div class="gapGrid"><div><span>距离第一</span><b>'+money(gap)+' · '+gapPct.toFixed(1)+'%</b></div>'+
     '<div><span>当前排名</span><b>'+(me?('#'+me.rank):'--')+'</b></div></div>'+
-    '<p>'+msg+'</p><div style="height:12px"></div>'+body;
+    '<p>'+msg+'</p><div style="height:12px"></div>'+body+foot+
+    '<div class="rkTime">显示前 '+top.length+' 名 · 更新于 '+at+'</div>';
 }
 function renderFlash(){
   var card=$('flashCard'),n=S.news;
@@ -601,6 +670,7 @@ function setSide(v){
   $('buyTab').classList.toggle('on',v==='buy');
   $('sellTab').classList.toggle('on',v==='sell');
   $('tradeAmount').placeholder=v==='buy'?'买入金额（元）':'卖出股数';
+  $('tradeAmount').value='';
   calcTrade();
 }
 function calcTrade(){
@@ -609,12 +679,33 @@ function calcTrade(){
   if(S.side==='buy'){
     $('tradeEstimate').textContent='预计 '+Math.floor(v/st.price)+' 股';
     $('submitTrade').textContent=v>0?('确认买入 '+money(v)):'确认买入';
+    $('tradeCash').textContent='可用 '+money(S.cash)+' · 本股上限 '+money(buyCap());
   }else{
     $('tradeEstimate').textContent='预计获得 '+money(v*st.price);
     $('submitTrade').textContent=v>0?('确认卖出 '+Math.floor(v)+' 股'):'确认卖出';
+    $('tradeCash').textContent='持仓 '+Math.floor(S.hold[S.current]||0)+' 股';
   }
-  $('tradeCash').textContent='可用 '+money(S.cash);
   quotaText();
+}
+/* 可买上限：现金留 2% 余量，同时受"单股 ≤ 总资产 50%"约束 */
+function buyCap(){
+  var st=S.stocks[S.current];if(!st)return 0;
+  var total=portfolio().total;
+  var cap=Math.max(0,total*0.5-(S.hold[S.current]||0)*st.price);
+  return Math.min(S.cash*0.98,cap);
+}
+function maxTrade(){
+  return S.side==='buy'?buyCap():Math.floor(S.hold[S.current]||0);
+}
+function fillQuick(ratio){
+  var st=S.stocks[S.current];if(!st)return toast('请先选择一家公司');
+  var v=Math.floor(maxTrade()*ratio);
+  if(S.side==='buy'&&ratio>=1)v=Math.floor(buyCap());
+  if(v<=0){
+    return toast(S.side==='buy'?'可用额度不足（现金或 50% 持仓上限已满）':'当前没有可卖持仓');
+  }
+  $('tradeAmount').value=v;
+  calcTrade();
 }
 function sparkBig(minutes){
   var st=S.stocks[S.current];
@@ -667,6 +758,7 @@ async function submitTrade(){
     usedMinute[st.id+':'+S.side]=minuteKey();
     closeSheets();toast('订单已实时成交');
     await refreshPlayer();
+    loadOrders();
   }catch(e){
     if(/本分钟/.test(String(e.message||'')))usedMinute[st.id+':'+S.side]=minuteKey();
     toast(e.message||'下单失败');
@@ -769,6 +861,7 @@ async function enter(profile){
   $('boot').classList.add('hidden');
   $('playerView').classList.remove('hidden');
   await loadAll();
+  loadOrders();
   startPolling();
   try{
     if(!localStorage.getItem('ym_rules_seen')){
@@ -848,7 +941,7 @@ document.querySelectorAll('.tabs button').forEach(function(b){
     document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
     var t=b.dataset.tab;
     ['market','hold','rank'].forEach(function(k){$(k+'Panel').classList.toggle('on',k===t)});
-    if(t==='rank')refreshRank();
+    if(t==='rank')refreshRank(true);
   };
 });
 document.querySelectorAll('.atabs button').forEach(function(b){
@@ -865,6 +958,10 @@ $('tradeClose').onclick=closeSheets;
 $('newsClose').onclick=closeSheets;
 $('rulesClose').onclick=closeSheets;
 $('rulesOk').onclick=closeSheets;
+$('rulesBtn').onclick=function(){openSheet('rulesModal')};
+document.querySelectorAll('#quickBtns button').forEach(function(b){
+  b.onclick=function(){fillQuick(Number(b.dataset.q))};
+});
 $('submitTrade').onclick=submitTrade;
 $('tradeAmount').oninput=calcTrade;
 $('buyTab').onclick=function(){setSide('buy')};

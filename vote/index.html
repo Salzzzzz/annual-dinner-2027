@@ -37,6 +37,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .note{font-size:11px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6}
 .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:10px;color:var(--gold2)}
 </style>
+<link rel="stylesheet" href="../rank.css?v=7">
 </head>
 <body><div class="app">
   <div class="head"><div><div class="sub">ANNUAL VOTE</div><div class="logo">节目投票</div></div><div class="pill" id="statusPill">--</div></div>
@@ -58,8 +59,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <button class="ghost" id="homeBtn2">返回首页</button>
   </section>
 </div>
-<script src="../roster.js?v=5"></script>
-<script src="../auth.js?v=5"></script>
+<script src="../roster.js?v=7"></script>
+<script src="../auth.js?v=7"></script>
 <script src="../vendor/supabase-js.js"></script>
 <script src="../config.js"></script>
 <script>
@@ -146,10 +147,15 @@ async function renderBoard(){
     }
   }catch(e){list=programs.map(function(p){return{id:p.id,name:p.name,votes:0}})}
   var max=Math.max.apply(null,list.map(function(x){return x.votes}).concat([1])),h='';
+  var now=new Date().toLocaleTimeString('zh-CN',{hour12:false});
   list.forEach(function(r,i){
-    h+='<div class="row"><span>'+(i+1)+'</span><span>'+esc(r.name)+'<div class="bar"><i style="width:'+Math.round(r.votes/max*100)+'%"></i></div></span><b class="gold">'+r.votes+' 票</b></div>';
+    var pct=Math.round((Number(r.votes)||0)/max*100);
+    h+='<div class="rkRow"><span class="rkNo">'+(i+1)+'</span><div class="rkName">'+esc(r.name)+
+      '<div class="rkBar"><i style="width:'+pct+'%"></i></div></div>'+
+      '<span class="rkVal">'+(Number(r.votes)||0)+' 票</span></div>';
   });
-  $('board').innerHTML=h;
+  $('board').innerHTML='<div class="rkWrap">'+(h||'<div class="rkRow"><span class="rkNo">—</span><div class="rkName">还没有节目上榜</div><span class="rkVal">0 票</span></div>')+
+    '<div class="rkFoot">共 '+list.length+' 个节目 · 更新于 '+now+'</div></div>';
 }
 function startPoll(){stopPoll();poll=setInterval(renderBoard,5000)}
 function stopPoll(){if(poll){clearInterval(poll);poll=null}}

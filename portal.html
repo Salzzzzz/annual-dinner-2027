@@ -20,6 +20,11 @@ body{margin:0;min-height:100vh;color:var(--paper);font-family:var(--sans);backgr
 .entry{display:block;position:relative;text-decoration:none;min-height:132px;padding:17px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(150deg,#1c1915,#0d0d0f);color:inherit;transition:transform .15s,border-color .15s}
 .entry:active{transform:scale(.98);border-color:var(--gold2)}
 .entry .no{font-size:10px;color:var(--gold);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.entry .st{position:absolute;right:12px;top:12px;font-size:9px;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:#9e9584}
+.entry .st.on{color:#63c79b;border-color:#63c79b55;background:#63c79b14}
+.entry .st.ready{color:var(--gold2);border-color:#d4af5566;background:#d4af5514}
+.entry.off{opacity:.52}
+.entry.off:after{content:"锁";font-size:12px;color:#7a7264}
 .entry b{display:block;font-family:var(--serif);font-size:21px;font-weight:400;color:var(--gold2);margin:12px 0 5px}
 .entry span{font-size:11px;color:#9e9584;display:block;line-height:1.5}
 .entry:after{content:"›";position:absolute;right:13px;bottom:9px;font-size:22px;color:var(--gold2)}
@@ -40,17 +45,19 @@ body{margin:0;min-height:100vh;color:var(--paper);font-family:var(--sans);backgr
   </div>
   <div class="label">现场互动 · 选择入口</div>
   <div class="grid">
-    <a class="entry" href="./stock/index.html"><i class="no">01</i><b>羊市风云</b><span>股票交易 · 总资产决胜</span></a>
-    <a class="entry" href="./quiz/index.html"><i class="no">02</i><b>智速争锋</b><span>答题竞速 · 用时越短越强</span></a>
-    <a class="entry" href="./color/index.html"><i class="no">03</i><b>色彩迷阵</b><span>60 秒反应挑战</span></a>
-    <a class="entry" href="./vote/index.html"><i class="no">04</i><b>节目投票</b><span>选出你最喜欢的 3 个节目</span></a>
+    <a class="entry" href="./stock/index.html" data-key="stock"><i class="no">01</i><i class="st" data-st="stock">…</i><b>羊市风云</b><span>股票交易 · 总资产决胜</span></a>
+    <a class="entry" href="./quiz/index.html" data-key="quiz"><i class="no">02</i><i class="st" data-st="quiz">…</i><b>智速争锋</b><span>答题竞速 · 用时越短越强</span></a>
+    <a class="entry" href="./color/index.html" data-key="cm"><i class="no">03</i><i class="st" data-st="cm">…</i><b>色彩迷阵</b><span>60 秒反应挑战</span></a>
+    <a class="entry" href="./vote/index.html" data-key="vote"><i class="no">04</i><i class="st" data-st="vote">…</i><b>节目投票</b><span>选出你最喜欢的 3 个节目</span></a>
   </div>
   <div class="card"><b>参与方式</b><br>已使用名单账号登录，四个入口无需重复输入。各模块独立运行，榜单分开计算，互不汇总。</div>
   <div class="foot" id="adminTrigger">CPT ENGINEERING · 2027</div>
 </div>
-<script src="./roster.js?v=5"></script>
-<script src="./auth.js?v=5"></script>
+<script src="./roster.js?v=7"></script>
+<script src="./auth.js?v=7"></script>
 <script src="./config.js"></script>
+<script src="./stock/config.js"></script>
+<script src="./vendor/supabase-js.js"></script>
 <script>
 (function(){
   var AU=window.EVENT_AUTH.require('./');if(!AU)return;
@@ -62,6 +69,66 @@ body{margin:0;min-height:100vh;color:var(--paper);font-family:var(--sans);backgr
     taps++;clearTimeout(timer);timer=setTimeout(function(){taps=0},2000);
     if(taps>=5){taps=0;location.href='./control/index.html'}
   };
+
+  // 入口状态：共享库三个开关 + 股票库市场状态
+  var C=window.EVENT_CONFIG||{},YM=window.YM_DEPLOY_CONFIG||{};
+  var SH=null,SK=null;
+  if(window.supabase&&C.supabaseUrl&&C.supabasePublishableKey){
+    SH=window.supabase.createClient(C.supabaseUrl,C.supabasePublishableKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  }
+  if(window.supabase&&YM.SUPABASE_URL&&YM.SUPABASE_PUBLISHABLE_KEY){
+    SK=window.supabase.createClient(YM.SUPABASE_URL,YM.SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  }
+
+  function paint(key,text,cls,locked){
+    var el=document.querySelector('[data-st="'+key+'"]');
+    if(el){el.textContent=text;el.className='st '+(cls||'')}
+    var card=document.querySelector('.entry[data-key="'+key+'"]');
+    if(card)card.classList.toggle('off',!!locked);
+  }
+  var STOCK_TXT={open:['进行中','on',false],closing:['收盘中','on',false],paused:['已暂停','ready',true],closed:['已结束','',true],waiting:['未开始','ready',true]};
+
+  async function loadStatus(){
+    if(SH){
+      try{var v=await SH.rpc('vote_get_control',{});var o=!!(v.data&&v.data.is_open);paint('vote',o?'开放中':'未开放',o?'on':'',!o)}catch(e){paint('vote','--','',false)}
+      try{var c=await SH.rpc('cm_get_control',{});var o2=!!(c.data&&c.data.is_open);paint('cm',o2?'开放中':'未开放',o2?'on':'',!o2)}catch(e){paint('cm','--','',false)}
+      try{var q=await SH.rpc('quiz_get_control',{});var o3=!!(q.data&&q.data.is_open);paint('quiz',o3?'开放中':'未开放',o3?'on':'',!o3)}catch(e){paint('quiz','--','',false)}
+    }
+    if(SK){
+      try{
+        var s=await SK.rpc('get_market_status',{});
+        if(!s||s.error||!s.data){paint('stock','进入查看','',false);return}
+        var st=s.data.status;
+        var m=STOCK_TXT[st];
+        if(m)paint('stock',m[0],m[1],m[2]);else paint('stock','进入查看','',false);
+      }catch(e){paint('stock','进入查看','',false)}
+    }else{
+      paint('stock','进入查看','',false);
+    }
+  }
+
+  var note=null;
+  function say(msg){
+    if(!note){
+      note=document.createElement('div');
+      note.style.cssText='position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(12,11,10,.94);border:1px solid rgba(212,175,85,.42);color:#f2d58c;font-size:12px;padding:10px 18px;border-radius:24px;z-index:99999;transition:opacity .2s';
+      document.body.appendChild(note);
+    }
+    note.textContent=msg;note.style.opacity='1';
+    clearTimeout(note._t);note._t=setTimeout(function(){note.style.opacity='0'},1800);
+  }
+  document.querySelectorAll('.entry').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(a.classList.contains('off')){
+        e.preventDefault();
+        var k=a.getAttribute('data-key');
+        say(k==='stock'?'羊市风云当前不可进入':'该入口尚未开放，请等主持人开启');
+      }
+    });
+  });
+
+  if(!(window.EVENT_IS_DEMO&&window.EVENT_IS_DEMO()))loadStatus();
+  setInterval(function(){if(!(window.EVENT_IS_DEMO&&window.EVENT_IS_DEMO()))loadStatus()},25000);
 })();
 </script>
 </body></html>

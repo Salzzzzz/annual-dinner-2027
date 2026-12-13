@@ -1,0 +1,76 @@
+/* 四端共用榜单样式：结构统一，主色由各页面覆盖 --rk-* 变量 */
+.rkWrap{
+  --rk-bg:#ffffff05;
+  --rk-line:rgba(212,175,85,.26);
+  --rk-line2:rgba(255,255,255,.06);
+  --rk-accent:#d4af55;
+  --rk-strong:#f2d58c;
+  --rk-text:#e7dcc4;
+  --rk-muted:#8b8272;
+  --rk-me:rgba(212,175,85,.12);
+  --rk-me-line:rgba(212,175,85,.34);
+  border:0;
+  background:transparent;
+  padding:2px 0 0
+}
+.rkRow{
+  display:grid;
+  grid-template-columns:30px 1fr auto;
+  gap:9px;
+  align-items:center;
+  padding:10px 2px;
+  border-bottom:1px solid var(--rk-line2);
+  font-size:13px
+}
+.rkRow:last-of-type{border-bottom:0}
+.rkNo{
+  font-size:11px;
+  color:var(--rk-accent);
+  text-align:center;
+  font-variant-numeric:tabular-nums
+}
+.rkName{
+  min-width:0;
+  color:var(--rk-text);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.rkSub{
+  display:block;
+  font-size:10px;
+  color:var(--rk-muted);
+  margin-top:3px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.rkVal{
+  text-align:right;
+  color:var(--rk-strong);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  font-size:12px
+}
+.rkRow.me{
+  background:var(--rk-me);
+  border-radius:9px;
+  box-shadow:inset 0 0 0 1px var(--rk-me-line)
+}
+.rkBar{
+  height:4px;
+  border-radius:99px;
+  background:var(--rk-line2);
+  margin-top:6px;
+  overflow:hidden
+}
+.rkBar i{display:block;height:100%;background:var(--rk-accent);border-radius:99px}
+.rkFoot{
+  margin-top:8px;
+  padding:6px 2px 6px;
+  font-size:10px;
+  color:var(--rk-muted);
+  text-align:right;
+  letter-spacing:.04em;
+  border-top:1px solid var(--rk-line2)
+}

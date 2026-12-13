@@ -98,7 +98,7 @@ window.EVENT_AUTH = (function () {
     var el = document.createElement('div');
     el.id = 'evtUserBar';
     var portalHtml = portal
-      ? '<a href="' + safe(portal) + '">← 门户</a><span class="evtSep"></span>'
+      ? '<a href="' + safe(portal) + '">← 返回</a><span class="evtSep"></span>'
       : '';
     el.innerHTML =
       portalHtml +
