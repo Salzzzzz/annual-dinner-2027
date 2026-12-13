@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>登录 · 2027 CPT 年会互动</title>
+<style>
+:root{--gold:#d4af55;--gold2:#f2d58c;--line:rgba(212,175,85,.38);--paper:#f7f0e2;--muted:#a89f8c;--serif:"STKaiti","KaiTi","Songti SC",serif;--sans:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--paper);font-family:var(--sans);background:radial-gradient(circle at 12% 88%,rgba(212,175,85,.18),transparent 42%),radial-gradient(circle at 92% 12%,rgba(212,175,85,.08),transparent 38%),linear-gradient(160deg,#151310,#08080a);padding:max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+.wrap{max-width:430px;margin:5vh auto}
+.top{display:flex;justify-content:space-between;font-size:10px;letter-spacing:3px;color:#b5a67f}
+.hero{text-align:center;margin:34px 0 24px}
+.mark{width:82px;height:82px;margin:0 auto 12px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-size:36px;color:var(--gold2);background:radial-gradient(circle,#d4af5522,transparent 70%)}
+h1{font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:3px;color:var(--gold2);margin:0}
+.goldline{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:12px auto;max-width:240px}
+.hero p{margin:0;color:#a99d84;font-size:11px;letter-spacing:2px}
+.card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(150deg,#1c1915cc,#0d0d0fcc);padding:22px}
+label{display:block;font-size:11px;color:#b9ae97;letter-spacing:2px;margin:12px 0 5px}
+input{width:100%;border:1px solid var(--line);border-radius:13px;padding:13px;font-size:15px;background:#0b0b0d;color:var(--paper);outline:none;font-family:inherit}
+input:focus{border-color:var(--gold2)}
+.remember{display:flex;align-items:center;gap:8px;margin:15px 0 4px;font-size:12px;color:#b9ae97;cursor:pointer}
+.remember input{width:17px;height:17px;margin:0;accent-color:var(--gold)}
+button{width:100%;border:0;border-radius:13px;padding:14px;font-size:15px;font-weight:800;background:linear-gradient(90deg,#8a6c2e,#d4af55);color:#0b0b0d;cursor:pointer;font-family:inherit;margin-top:14px}
+.msg{min-height:18px;text-align:center;color:#e98b8b;font-size:12px;margin-top:10px}
+.tip{font-size:11px;color:#8f8777;text-align:center;line-height:1.7;margin-top:16px}
+.foot{text-align:center;color:#6f685b;font-size:10px;letter-spacing:2px;margin-top:22px;cursor:pointer}
+</style>
+</head>
+<body><div class="wrap">
+  <div class="top"><span>TTI</span><span>RYOBI</span></div>
+  <div class="hero">
+    <div class="mark">匠</div>
+    <h1>匠心筑梦 · 励行致远</h1>
+    <div class="goldline"></div>
+    <p>2027 CPT ENGINEERING ANNUAL PARTY</p>
+  </div>
+  <div class="card">
+    <div style="font-family:var(--serif);color:var(--gold2);font-size:18px;text-align:center;letter-spacing:2px">员工登录</div>
+    <div class="goldline"></div>
+    <label>工号（登录凭证）</label><input id="eid" placeholder="请输入名单内的工号" autocomplete="username" inputmode="numeric">
+    <label>昵称（选填，仅用于榜单显示）</label><input id="name" placeholder="可随便填，留空则显示工号" autocomplete="nickname">
+    <label class="remember"><input type="checkbox" id="remember" checked> 本机记住账号，下次免登录</label>
+    <div class="msg" id="msg"></div>
+    <button id="loginBtn">登录并进入</button>
+    <div class="tip">仅用工号校验是否在名单内；昵称可随便填、随时不同都不影响。勾选记住后，本机所有入口共用一个账号，无需重复输入。</div>
+  </div>
+  <div class="foot" id="adminLink">CPT ENGINEERING · 2027</div>
+</div>
+<script src="./roster.js"></script>
+<script src="./auth.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var existing=window.EVENT_AUTH.get();
+  if(existing&&window.EVENT_AUTH.validate(existing.eid)){
+    $('msg').style.color='#f2d58c';$('msg').textContent='已记住工号 '+existing.eid+'，正在进入门户…';
+    setTimeout(function(){location.replace('./portal.html')},500);
+  }
+  function login(){
+    var n=$('name').value.trim(),e=$('eid').value.trim();
+    if(!e){$('msg').textContent='请输入工号';return}
+    if(!window.EVENT_AUTH.validate(e)){$('msg').textContent='工号不在名单中，请核对后重试';return}
+    window.EVENT_AUTH.set(n,e,$('remember').checked);
+    location.replace('./portal.html');
+  }
+  $('loginBtn').onclick=login;
+  $('eid').onkeydown=function(ev){if(ev.key==='Enter')login()};
+  $('name').onkeydown=function(ev){if(ev.key==='Enter')login()};
+  var taps=0,timer=null;
+  $('adminLink').onclick=function(){taps++;clearTimeout(timer);timer=setTimeout(function(){taps=0},2000);if(taps>=5)location.href='./control/index.html'};
+})();
+</script>
+</body></html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>节目投票 · 2027 年会</title>
+<style>
+:root{--gold:#d4af55;--gold2:#f2d58c;--line:rgba(212,175,85,.38);--paper:#f7f0e2;--muted:#a89f8c;--serif:"STKaiti","KaiTi",serif;--sans:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--paper);font-family:var(--sans);background:radial-gradient(circle at 10% 88%,rgba(212,175,85,.15),transparent 42%),linear-gradient(160deg,#151310,#08080a);padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+.app{max-width:460px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:center}
+.sub{font-size:10px;letter-spacing:4px;color:#c7b27f}
+.logo{font-family:var(--serif);font-size:25px;color:var(--gold2);letter-spacing:3px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:11px;color:var(--gold2)}
+.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,#1c1915cc,#0d0d0fcc);padding:15px;margin-top:14px}
+.big{font-size:28px;font-weight:900;color:var(--gold2)}
+.muted{font-size:11px;color:var(--muted)}
+.gold{color:var(--gold2)}
+input,button{width:100%;border-radius:13px;border:1px solid var(--line);padding:12px;margin-top:8px;font-size:14px;font-family:inherit}
+input{background:#0b0b0d;color:var(--paper);outline:none}
+button{background:linear-gradient(90deg,#8a6c2e,#d4af55);color:#0b0b0d;font-weight:800;cursor:pointer;border-color:transparent;min-height:46px}
+button.ghost{background:transparent;color:var(--gold2)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0e0e10;position:relative;cursor:pointer}
+.item.on{border-color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold2)}
+.thumb{width:100%;height:72px;display:grid;place-items:center;background:linear-gradient(135deg,#241f17,#101010);color:#8f8268;font-size:10px;object-fit:cover}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.item b{display:block;font-size:12px;padding:6px 7px 1px;color:#e7dcc4}
+.item small{display:block;padding:0 7px 7px;font-size:9px;color:#8f8777}
+.item.on:after{content:"✓";position:absolute;right:6px;top:5px;width:20px;height:20px;border-radius:50%;background:var(--gold2);color:#0b0b0d;display:grid;place-items:center;font-size:11px;font-weight:800}
+.row{display:grid;grid-template-columns:32px 1fr 54px;gap:6px;align-items:center;padding:9px 3px;border-bottom:1px solid #ffffff12;font-size:12px}
+.bar{height:6px;border-radius:6px;background:#ffffff14;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6c2e,#f2d58c)}
+.hidden{display:none}
+.note{font-size:11px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:10px;color:var(--gold2)}
+</style>
+</head>
+<body><div class="app">
+  <div class="head"><div><div class="sub">ANNUAL VOTE</div><div class="logo">节目投票</div></div><div class="pill" id="statusPill">--</div></div>
+
+  <section id="home">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="muted">你还有</div><div class="big" id="remain">3 票</div></div><div class="muted" style="text-align:right">选满 3 个不同节目<br>提交后不可修改</div></div>
+      <input id="name" placeholder="请输入名单内的姓名"><input id="eid" placeholder="请输入工号">
+      <div class="grid" id="programGrid"></div>
+      <div class="note" id="demoLine"></div>
+      <button id="submitBtn">确认投票（0 / 3）</button>
+      <button class="ghost" id="boardBtn">查看实时榜单</button>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="card" style="text-align:center"><div style="font-family:var(--serif);font-size:22px;color:var(--gold2)">投票成功</div><div class="note">你选择了 <b class="gold" id="myPick">--</b><br>不可改票，感谢参与</div></div>
+    <div class="card"><h3 style="color:var(--gold2);font-size:15px;font-weight:500;margin:0 0 8px">实时排行榜</h3><div id="board"></div><div class="note">每 5 秒自动刷新</div></div>
+    <button class="ghost" id="homeBtn2">返回首页</button>
+  </section>
+</div>
+<script src="../roster.js"></script>
+<script src="../auth.js"></script>
+<script src="../vendor/supabase-js.js"></script>
+<script src="../config.js"></script>
+<script>
+(function(){
+'use strict';
+var AU=window.EVENT_AUTH.require('../');if(!AU)return;
+window.EVENT_AUTH.bar('../');
+var demo=window.EVENT_IS_DEMO&&window.EVENT_IS_DEMO(),cfg=window.EVENT_CONFIG||{};
+var sb=null;if(!demo&&window.supabase&&cfg.supabaseUrl){sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey)}
+var $=function(id){return document.getElementById(id)};
+$('name').value=AU.name;$('eid').value=AU.eid;$('name').readOnly=true;$('eid').readOnly=true;
+var selected=[],programs=[],poll=null,name='',eid='',voteOpen=false;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+async function rpc(n,p){if(!sb)throw new Error('演示模式');var r=await sb.rpc(n,p||{});if(r.error)throw r.error;return r.data}
+function demoPrograms(){
+  var saved=null;try{saved=JSON.parse(localStorage.getItem('vote_programs')||'null')}catch(e){}
+  var imgs={};try{imgs=JSON.parse(localStorage.getItem('vote_images')||'{}')}catch(e){}
+  var base=saved||[];var out=[];
+  for(var i=1;i<=13;i++){var b=base.filter(function(x){return x.id===i})[0]||{id:i,name:'节目'+i};out.push({id:i,name:b.name,image_url:imgs[i]||b.image_url||null})}
+  return out;
+}
+function demoBallots(){try{return JSON.parse(localStorage.getItem('vote_ballots')||'[]')}catch(e){return[]}}
+function screens(id){['home','result'].forEach(function(x){$(x).classList.toggle('hidden',x!==id)})}
+
+async function init(){
+  if(demo){$('demoLine').innerHTML='<span class="badge">演示模式 · 成绩仅保存在本机</span>';programs=demoPrograms()}
+  else{programs=await rpc('vote_get_programs',{})}
+  await checkOpen();renderPrograms();
+}
+async function checkOpen(){
+  var open=false;
+  try{
+    if(demo){var v=localStorage.getItem('vote_open');open=(v===null||v==='1')}
+    else{var r=await rpc('vote_get_control',{});open=r.is_open}
+  }catch(e){open=false}
+  voteOpen=open;
+  $('statusPill').textContent=open?'进行中':'未开放';
+  if(!open)$('demoLine').innerHTML='<span class="badge">投票暂未开放，请等待管理员开启</span>';
+}
+function renderPrograms(){
+  var h='';
+  programs.forEach(function(p){
+    var img=p.image_url?'<img src="'+esc(p.image_url)+'" alt="">':'<div class="thumb">节目图片<br>图片位 · 后台上传</div>';
+    h+='<div class="item" data-id="'+p.id+'">'+img+'<b>'+esc(p.name)+'</b><small>'+(selected.indexOf(p.id)>=0?'已选':'点击选择')+'</small></div>';
+  });
+  $('programGrid').innerHTML=h;
+  $('programGrid').querySelectorAll('.item').forEach(function(el){
+    el.onclick=function(){
+      var id=+el.dataset.id,i=selected.indexOf(id);
+      if(i>=0)selected.splice(i,1);
+      else if(selected.length<3)selected.push(id);
+      else{alert('最多选 3 个节目');return}
+      renderPrograms();
+    };
+  });
+  $('remain').textContent=(3-selected.length)+' 票';
+  $('submitBtn').textContent='确认投票（'+selected.length+' / 3）';
+  $('submitBtn').disabled=selected.length!==3||!voteOpen;
+}
+async function submit(){
+  if(selected.length!==3){alert('请选择 3 个节目');return}
+  name=$('name').value.trim();eid=$('eid').value.trim();
+  if(!name||!eid){alert('请输入姓名和工号');return}
+  try{
+    if(demo){
+      var arr=demoBallots();if(arr.some(function(b){return b.employee_id===eid}))throw new Error('该工号已完成投票，不能改票');
+      arr.push({employee_id:eid,name:name,program_ids:selected.slice()});localStorage.setItem('vote_ballots',JSON.stringify(arr));localStorage.setItem('vote_count',String(arr.length));
+    }else{
+      await rpc('vote_cast',{p_name:name,p_employee_id:eid,p_program_ids:selected});
+    }
+    var names=selected.map(function(id){var p=programs.filter(function(x){return x.id===id})[0];return p?p.name:id});
+    $('myPick').textContent=names.join('、');
+    await renderBoard();screens('result');startPoll();
+  }catch(e){alert(e.message)}
+}
+async function renderBoard(){
+  var list=[];
+  try{
+    if(demo){
+      var counts={};demoBallots().forEach(function(b){(b.program_ids||[]).forEach(function(id){counts[id]=(counts[id]||0)+1})});
+      list=programs.map(function(p){return {id:p.id,name:p.name,image_url:p.image_url,votes:counts[p.id]||0}}).sort(function(a,b){return b.votes-a.votes||a.id-b.id});
+    }else{
+      list=await rpc('vote_board',{});
+    }
+  }catch(e){list=programs.map(function(p){return{id:p.id,name:p.name,votes:0}})}
+  var max=Math.max.apply(null,list.map(function(x){return x.votes}).concat([1])),h='';
+  list.forEach(function(r,i){
+    h+='<div class="row"><span>'+(i+1)+'</span><span>'+esc(r.name)+'<div class="bar"><i style="width:'+Math.round(r.votes/max*100)+'%"></i></div></span><b class="gold">'+r.votes+' 票</b></div>';
+  });
+  $('board').innerHTML=h;
+}
+function startPoll(){stopPoll();poll=setInterval(renderBoard,5000)}
+function stopPoll(){if(poll){clearInterval(poll);poll=null}}
+
+$('submitBtn').onclick=submit;
+$('boardBtn').onclick=async function(){await renderBoard();screens('result');startPoll()};
+$('homeBtn2').onclick=function(){stopPoll();screens('home')};
+init();
+})();
+</script>
+</body></html>

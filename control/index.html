@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>导演控制台 · 2027 CPT 年会</title>
+<style>
+:root{--gold:#d4af55;--gold2:#f2d58c;--line:rgba(212,175,85,.38);--paper:#f7f0e2;--muted:#a89f8c;--danger:#e07a5f;--serif:"STKaiti","KaiTi","Songti SC",serif;--sans:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--paper);font-family:var(--sans);background:radial-gradient(circle at 10% 85%,rgba(212,175,85,.16),transparent 42%),radial-gradient(circle at 90% 12%,rgba(212,175,85,.08),transparent 38%),linear-gradient(160deg,#151310,#08080a);padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:3px;color:#b5a67f}
+.top .logout{background:transparent;border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:11px;letter-spacing:1px}
+.hero{text-align:center;margin:20px 0 18px}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:27px;letter-spacing:3px;color:var(--gold2);margin:0}
+.goldline{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:11px auto;max-width:240px}
+.hero p{margin:0;color:#a99d84;font-size:11px;letter-spacing:2px}
+.card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(150deg,#1c1915cc,#0d0d0fcc);padding:16px 18px;margin-bottom:13px}
+.card h3{font-family:var(--serif);font-weight:400;color:var(--gold2);font-size:17px;margin:0 0 10px;letter-spacing:1px}
+label{display:block;font-size:11px;color:#b9ae97;letter-spacing:1px;margin:10px 0 5px}
+input,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:14px;background:#0b0b0d;color:var(--paper);outline:none;font-family:inherit}
+input:focus,select:focus{border-color:var(--gold2)}
+.btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;font-size:13px;background:linear-gradient(90deg,#8a6c2e,#d4af55);color:#0b0b0d;font-weight:800;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--gold2)}
+.btn.red{background:transparent;color:var(--danger);border-color:rgba(224,122,95,.5)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.row .btn{flex:0 0 auto}
+.muted{color:#9e9584;font-size:11px;line-height:1.6}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:10px;color:var(--gold2)}
+.pill.off{color:#9e9584}
+.msg{min-height:18px;color:#e98b8b;font-size:12px;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prog{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ffffff12;padding:8px 0}
+.prog:last-child{border-bottom:0}
+.prog .no{width:30px;color:var(--gold);font-size:12px}
+.prog input{flex:1;padding:8px 10px;font-size:13px}
+.prog img{width:46px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#0004}
+.stat{display:flex;justify-content:space-between;font-size:12px;color:#b9ae97;padding:5px 0;border-bottom:1px solid #ffffff10}
+.stat b{color:var(--gold2);font-weight:600}
+.danger-zone{border-color:rgba(224,122,95,.45)}
+.hidden{display:none}
+.hint{font-size:11px;color:#8f8777;line-height:1.7;margin-top:8px}
+</style>
+</head>
+<body><div class="wrap" id="app"></div>
+
+<script src="../vendor/supabase-js.js"></script>
+<script src="../config.js"></script>
+<script src="../demo-admin.js"></script>
+<script src="../auth.js"></script>
+<script>
+(function(){
+'use strict';
+var app=document.getElementById('app');
+var demo=(window.EVENT_IS_DEMO&&window.EVENT_IS_DEMO());
+var cfg=window.EVENT_CONFIG||{};
+var sb=null;
+if(!demo&&window.supabase&&cfg.supabaseUrl){sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey)}
+var $=function(id){return document.getElementById(id)};
+var SESSION='director_session';
+var ADMIN_LIST=['admin1','admin2'];
+
+var session=null;
+try{session=JSON.parse(sessionStorage.getItem(SESSION)||'null')}catch(e){}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+function render(x){app.innerHTML=x}
+async function rpc(n,p){var r=await sb.rpc(n,p||{});if(r.error)throw r.error;return r.data}
+
+function loginView(msg){
+  render(''+
+  '<div class="hero"><h1>导演控制台</h1><div class="goldline"></div><p>2027 CPT ENGINEERING ANNUAL PARTY</p></div>'+
+  '<div class="card">'+
+    '<h3>管理员登录</h3>'+
+    '<label>管理员账号</label><select id="user"><option value="admin1">admin1</option><option value="admin2">admin2</option></select>'+
+    '<label>密码</label><input id="pass" type="password" placeholder="请输入管理员密码" autocomplete="current-password">'+
+    '<div class="msg" id="msg">'+(msg?esc(msg):'')+'</div>'+
+    '<div class="row" style="margin-top:6px"><button class="btn" id="enter" style="flex:1">进入控制台</button><a class="btn ghost" href="../portal.html" style="text-decoration:none;text-align:center">返回门户</a></div>'+
+    '<div class="hint">'+(demo?'演示模式：使用本机演示密码（见 config 说明）。':'正式模式：校验 Supabase 中的管理员账号。')+'</div>'+
+  '</div>');
+  $('enter').onclick=doLogin;
+  $('pass').onkeydown=function(ev){if(ev.key==='Enter')doLogin()};
+}
+async function doLogin(){
+  var u=$('user').value,p=$('pass').value.trim();
+  if(!u||!p){$('msg').textContent='请选择账号并输入密码';return}
+  var ok=false;
+  try{
+    if(demo){var m=window.EVENT_DEMO_ADMIN||{};ok=(m[u]===p)}
+    else{ok=!!(await rpc('director_login',{p_user:u,p_password:p}))}
+  }catch(e){$('msg').textContent=e.message||'验证失败';return}
+  if(!ok){$('msg').textContent='账号或密码错误';return}
+  session={user:u,pass:p};
+  sessionStorage.setItem(SESSION,JSON.stringify(session));
+  main();
+}
+
+function demoPrograms(){
+  var saved=null;try{saved=JSON.parse(localStorage.getItem('vote_programs')||'null')}catch(e){}
+  var base=saved||[];
+  if(!base.length){for(var i=1;i<=13;i++)base.push({id:i,name:'节目'+i,image_url:''})}
+  var imgs={};try{imgs=JSON.parse(localStorage.getItem('vote_images')||'{}')}catch(e){}
+  return base.map(function(x){var o=Object.assign({},x);if(imgs[x.id])o.image_url=imgs[x.id];return o});
+}
+async function loadState(){
+  var st={};
+  if(demo){
+    st.voteOpen=localStorage.getItem('vote_open')!=='0';
+    st.cmOpen=localStorage.getItem('cm_open')!=='0';
+    st.quizOpen=localStorage.getItem('quiz_open')!=='0';
+    st.voteCount=Number(localStorage.getItem('vote_count')||0);
+    st.cmCount=(function(){try{return JSON.parse(localStorage.getItem('colorMazeRanks')||'[]').length}catch(e){return 0}})();
+    st.quizCount=(function(){try{return JSON.parse(localStorage.getItem('quiz_demo_ranks')||'[]').length}catch(e){return 0}})();
+    st.programs=demoPrograms();
+  }else{
+    var vr=await rpc('vote_admin_state',{p:session.pass});
+    var cr=await rpc('cm_admin_state',{p:session.pass});
+    var qr=await rpc('quiz_admin_state',{p_admin_password:session.pass});
+    st.voteOpen=!!vr.is_open;st.voteCount=Number(vr.voted||0);st.programs=vr.programs||[];
+    st.cmOpen=!!cr.is_open;st.cmCount=Number(cr.count||0);
+    st.quizOpen=!!qr.is_open;st.quizCount=Number(qr.count||0);
+  }
+  return st;
+}
+
+async function main(){
+  var st;
+  try{st=await loadState()}catch(e){render('<div class="card"><div class="msg">'+esc(e.message||'加载失败')+'</div><button class="btn ghost" onclick="location.reload()">重试</button></div>');return}
+  lastState=st;
+  render(''+
+  '<div class="top"><span>CPT ENGINEERING · 2027</span><span>管理员 '+esc(session.user)+' <button class="logout" id="logout">退出</button></span></div>'+
+  '<div class="hero"><h1>导演控制台</h1><div class="goldline"></div><p>'+(demo?'本地演示模式':'Supabase 正式模式')+'</p></div>'+
+  '<div class="card">'+
+    '<h3>一、入口开关</h3>'+
+    '<div class="stat"><span>羊市风云（在股票页内后台管理）</span><b><a href="../stock/index.html" style="color:var(--gold2)">打开 ›</a></b></div>'+
+    '<div class="stat"><span>智速争锋 · 节目投票 · 色彩迷阵</span><b>见下方</b></div>'+
+  '</div>'+
+  '<div class="card" id="toggles"></div>'+
+  '<div class="card" id="programs"></div>'+
+  '<div class="card danger-zone">'+
+    '<h3>四、一键彩排复位</h3>'+
+    '<div class="muted">清空全部榜单与选票、关闭所有入口；员工名单与节目配置保留。用于彩排/试玩后恢复到初始状态。</div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn red" id="resetAll" style="flex:1">一键复位全部</button></div>'+
+    '<div class="hint">股票为独立后端，其数据需在股票页内后台单独重置；本按钮会引导你前往。</div>'+
+  '</div>');
+  $('logout').onclick=function(){sessionStorage.removeItem(SESSION);session=null;loginView()};
+  renderToggles(st);
+  renderPrograms(st);
+  $('resetAll').onclick=function(){resetAll()};
+}
+
+function renderToggles(st){
+  var items=[
+    {key:'vote',name:'节目投票',open:st.voteOpen,count:st.voteCount},
+    {key:'cm',name:'色彩迷阵',open:st.cmOpen,count:st.cmCount},
+    {key:'quiz',name:'智速争锋',open:st.quizOpen,count:st.quizCount}
+  ];
+  var html='<h3>二、模块开关与榜单</h3>';
+  items.forEach(function(it){
+    html+='<div class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff12">'+
+      '<div><b style="color:var(--gold2)">'+esc(it.name)+'</b> <span class="pill '+(it.open?'':'off')+'">'+(it.open?'进行中':'未开放')+'</span><div class="muted">记录数 '+it.count+'</div></div>'+
+      '<div class="row"><button class="btn ghost" data-open="'+it.key+'">'+(it.open?'关闭':'开放')+'</button><button class="btn red" data-clear="'+it.key+'">清空</button></div>'+
+    '</div>';
+  });
+  $('toggles').innerHTML=html;
+  document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){setOpen(b.dataset.open)}});
+  document.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){clearBoard(b.dataset.clear)}});
+}
+
+function renderPrograms(st){
+  var list=st.programs||[];
+  var html='<h3>三、节目配置</h3><div class="muted">共 '+list.length+' 个节目。名称可随时改；图片请上传到 Supabase Storage 的 program-images 桶后填写公开 URL（演示模式可填本地/网络地址）。</div>';
+  list.forEach(function(p){
+    html+='<div class="prog"><span class="no">'+p.id+'</span>'+
+      (p.image_url?'<img src="'+esc(p.image_url)+'" alt="">':'<span style="width:46px;height:34px;border:1px dashed var(--line);border-radius:6px;display:inline-block"></span>')+
+      '<input value="'+esc(p.name)+'" data-name="'+p.id+'">'+
+      '<input value="'+esc(p.image_url||'')+'" data-img="'+p.id+'" placeholder="图片URL">'+
+    '</div>';
+  });
+  html+='<div class="row" style="margin-top:12px"><button class="btn" id="saveProg" style="flex:1">保存节目配置</button></div>';
+  $('programs').innerHTML=html;
+  $('saveProg').onclick=savePrograms;
+}
+async function savePrograms(){
+  var names={},imgs={};
+  document.querySelectorAll('[data-name]').forEach(function(el){names[el.dataset.name]=el.value.trim()});
+  document.querySelectorAll('[data-img]').forEach(function(el){imgs[el.dataset.img]=el.value.trim()});
+  try{
+    if(demo){
+      var base=demoPrograms().map(function(p){return {id:p.id,name:names[p.id]||p.name,image_url:''}});
+      localStorage.setItem('vote_programs',JSON.stringify(base));
+      localStorage.setItem('vote_images',JSON.stringify(imgs));
+    }else{
+      for(var id in names){await rpc('vote_admin_rename',{p:session.pass,p_id:Number(id),p_name:names[id]})}
+      for(var id2 in imgs){await rpc('vote_admin_set_image',{p:session.pass,p_id:Number(id2),p_url:imgs[id2]})}
+    }
+    alert('节目配置已保存');
+    main();
+  }catch(e){alert(e.message||'保存失败')}
+}
+
+var lastState=null;
+async function setOpen(key){
+  try{
+    var st=lastState||await loadState();
+    var cur=(key==='vote')?st.voteOpen:(key==='cm')?st.cmOpen:st.quizOpen;
+    var next=!cur;
+    if(demo){
+      var map={vote:'vote_open',cm:'cm_open',quiz:'quiz_open'};
+      localStorage.setItem(map[key],next?'1':'0');
+    }else{
+      if(key==='vote')await rpc('vote_admin_set_open',{p:session.pass,p_open:next});
+      else if(key==='cm')await rpc('cm_admin_set_open',{p:session.pass,p_open:next});
+      else await rpc('quiz_admin_set_open',{p_admin_password:session.pass,p_open:next});
+    }
+    main();
+  }catch(e){alert(e.message||'操作失败')}
+}
+async function clearBoard(key){
+  if(!confirm('确认清空该模块的榜单/选票？此操作不可撤销。'))return;
+  try{
+    if(demo){
+      if(key==='vote'){localStorage.removeItem('vote_ballots');localStorage.setItem('vote_count','0')}
+      if(key==='cm'){localStorage.removeItem('colorMazeRanks')}
+      if(key==='quiz'){localStorage.removeItem('quiz_demo_ranks')}
+    }else{
+      if(key==='vote')await rpc('vote_admin_clear',{p:session.pass});
+      if(key==='cm')await rpc('cm_admin_clear',{p:session.pass});
+      if(key==='quiz')await rpc('quiz_admin_clear',{p_admin_password:session.pass});
+    }
+    main();
+  }catch(e){alert(e.message||'清空失败')}
+}
+async function resetAll(){
+  if(!confirm('第一次确认：确定要清空全部榜单并关闭所有入口吗？'))return;
+  if(!confirm('第二次确认：彩排数据将无法恢复，节目配置与员工名单会保留。继续？'))return;
+  try{
+    if(demo){
+      ['vote_ballots','colorMazeRanks','quiz_demo_ranks'].forEach(function(k){localStorage.removeItem(k)});
+      ['vote_count'].forEach(function(k){localStorage.setItem(k,'0')});
+      ['vote_open','cm_open','quiz_open'].forEach(function(k){localStorage.setItem(k,'0')});
+    }else{
+      await rpc('director_reset',{p_user:session.user,p_password:session.pass});
+    }
+    alert('已复位。股票数据请在股票页内后台单独重置。');
+    main();
+  }catch(e){alert(e.message||'复位失败')}
+}
+
+if(session){main()}else{loginView()}
+})();
+</script>
+</body></html>
