@@ -1,82 +1,904 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>羊市风云 · 2027 年会</title><style>
-:root{--bg:#f5f4f1;--card:#fff;--ink:#20242a;--muted:#8a8e92;--deep:#263d38;--gold:#c9a96e;--pale:#f3ede1;--up:#d95f64;--down:#2f8f78;--line:#e8e4dc;--shadow:0 8px 30px rgba(24,30,28,.07)}*{box-sizing:border-box}body{margin:0;background:#e9e7e2;color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",Arial,sans-serif}button,input,select,textarea{font:inherit}.shell{max-width:430px;min-height:100vh;margin:auto;background:var(--bg);position:relative;overflow:hidden}.hidden{display:none!important}
-/* login */.login{min-height:100vh;background:radial-gradient(circle at 73% 15%,rgba(205,177,120,.22),transparent 25%),linear-gradient(145deg,#1e3832,#456158);color:white;padding:122px 22px 30px}.login-title{text-align:center;font-size:32px;font-weight:850;user-select:none}.login-sub{text-align:center;font-size:11px;color:#d9e0de;margin:8px 0 32px}.login-card{background:#fff;color:var(--ink);border-radius:18px;padding:21px;box-shadow:0 20px 50px #10231e44}.field{margin-top:10px}.field label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}.field input,.field select,.field textarea{width:100%;border:1px solid #dedad1;background:#faf9f7;border-radius:10px;padding:11px;color:var(--ink)}.btn{border:0;border-radius:10px;padding:11px 13px;font-weight:750;cursor:pointer}.btn.primary{background:var(--deep);color:white}.btn.gold{background:var(--gold);color:#2c281f}.btn.soft{background:#efeeeb;color:#4f5558}.btn.danger{background:#a64f56;color:#fff}.login-card .btn{width:100%;margin-top:14px;padding:13px}
-/* player */.hero{height:116px;padding:38px 17px 0;color:#fff;background:linear-gradient(135deg,#36544c,#ac9870);position:relative}.hero-title{font-size:25px;font-weight:850;user-select:none}.hero-meta{font-size:10px;margin-top:5px;color:#e4e9e7}.rule{position:absolute;right:15px;top:40px;border:1px solid #ffffff77;background:#ffffff15;color:#fff;border-radius:30px;padding:7px 11px}.player-body{position:relative;background:var(--bg);margin-top:-13px;border-radius:23px 23px 0 0;padding:12px 11px 72px}.summary{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:var(--shadow)}.label{font-size:9px;color:var(--muted)}.asset-top{display:flex;justify-content:space-between;align-items:flex-end}.asset{font-size:26px;font-weight:850;margin-top:2px}.return{font-size:12px;font-weight:800;color:var(--up)}.stats{display:grid;grid-template-columns:1fr 1fr .7fr;border-top:1px solid #efede9;margin-top:11px;padding-top:9px}.stat+.stat{border-left:1px solid #efede9;padding-left:10px}.stat:last-child{text-align:right}.stat b{display:block;font-size:11px;margin-top:3px}
-/* flash */.flash{margin-top:9px;border-radius:15px;padding:13px;background:#efede8;border:1px solid #e1ddd4;cursor:pointer;transition:.2s}.flash.new{background:linear-gradient(120deg,#e6cf9e,#f3e8cd);border-color:#d3b56d;box-shadow:0 10px 28px rgba(174,140,72,.18)}.flash.live{background:linear-gradient(120deg,#263d38,#34534b);color:#fff;border-color:#263d38}.flash-head{display:flex;justify-content:space-between;gap:10px;font-size:8px;letter-spacing:.6px;color:#776f62}.flash.live .flash-head,.flash.live .flash-sub{color:#d8e1de}.flash-title{font-size:14px;font-weight:800;margin:8px 0 5px;line-height:1.35}.flash-sub{font-size:9px;color:#747a78}.progress{height:4px;border-radius:5px;background:#ffffff55;margin-top:9px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:var(--gold)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#eae8e4;border-radius:13px;padding:4px;margin:9px 0}.tab{border:0;background:transparent;padding:9px;border-radius:9px;color:#717578}.tab.active{background:#fff;font-weight:800;box-shadow:0 3px 10px #2221}.section-head{display:flex;justify-content:space-between;padding:6px 2px}.section-head span{font-size:9px;color:var(--muted)}.card-list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.stock{display:grid;grid-template-columns:35px 1fr 55px 64px 10px;gap:6px;align-items:center;padding:9px;border-bottom:1px solid #efede8;cursor:pointer}.stock:last-child{border:0}.code{width:32px;height:32px;border-radius:8px;background:var(--pale);display:grid;place-items:center;font-size:8px;font-weight:850;color:#665536}.sname{font-size:11px;font-weight:800}.industry{font-size:8px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spark{font-size:11px;color:var(--up);letter-spacing:-3px}.price{text-align:right;font-size:11px;font-weight:800}.chg{display:block;font-size:8px;color:var(--up);margin-top:2px}.down,.down .chg{color:var(--down)}.panel{display:none}.panel.active{display:block}.hold-row,.rank-row{display:grid;grid-template-columns:38px 1fr auto;gap:7px;align-items:center;padding:11px;border-bottom:1px solid #eee;font-size:11px}.rank-row.me{background:#fbf2df}.empty{padding:25px;text-align:center;color:var(--muted);font-size:10px}
-/* sheets */.mask{display:none;position:absolute;inset:0;background:#10181588;z-index:19}.sheet{display:none;position:absolute;left:0;right:0;bottom:0;z-index:20;max-height:80vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:15px}.mask.show,.sheet.show{display:block}.close{position:absolute;right:13px;top:13px;width:32px;height:32px;border:0;border-radius:50%;background:#f1f1ef}.trade-head{display:flex;align-items:center;gap:9px;padding-right:38px}.trade-head h2{font-size:19px;margin:0}.quote{margin-left:auto;font-weight:850}.seg{display:grid;grid-template-columns:1fr 1fr;margin:13px 0}.seg button{border:0;background:#fff;padding:10px;color:#777}.seg .active.buy{color:var(--up);border-bottom:2px solid var(--up)}.seg .active.sell{color:var(--down);border-bottom:2px solid var(--down)}.trade-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.info{background:#f7f6f3;border-radius:9px;padding:9px;font-size:10px}.amount{margin-top:12px}.amount input{width:100%;border:1px solid #ddd8cf;border-radius:10px;padding:11px;font-size:22px}.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}.quick button{border:1px solid #ddd8cf;background:#faf9f7;border-radius:8px;padding:7px}.estimate{display:flex;justify-content:space-between;padding:12px 1px;font-size:11px}.news-item{padding:12px 2px;border-bottom:1px solid #ece9e4}.news-meta{font-size:8px;color:var(--gold);font-weight:800}.news-text{font-size:12px;line-height:1.6}.tags span{display:inline-block;background:var(--pale);border-radius:20px;padding:5px 8px;font-size:8px;margin:3px 3px 0 0}.news-state{margin-top:12px;background:#f6f5f2;border-radius:9px;padding:10px;font-size:10px}
-/* modals */.modal{display:none;position:fixed;inset:0;z-index:50;background:#0d1512aa;place-items:center;padding:15px}.modal.show{display:grid}.modal-card{width:min(410px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:17px;padding:18px}.rules h3{font-size:12px;margin:13px 0 4px}.rules p{font-size:10px;line-height:1.6;margin:0;color:#5f6565}
-/* admin */.admin{display:none;min-height:100vh;background:#f2f1ee}.admin.active{display:block}.admin-top{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:15px 14px}.admin-topline{display:flex;justify-content:space-between;align-items:center}.admin-top h2{font-size:16px;margin:0}.statusdot{font-size:9px;color:#d7e1de}.admin-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:11px}.kpi{background:#ffffff12;border:1px solid #ffffff16;border-radius:9px;padding:7px}.kpi span{display:block;font-size:7px;color:#cbd6d3}.kpi b{font-size:11px}.admin-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#e2e0dc;padding:4px;gap:3px}.admin-tab{border:0;background:transparent;padding:9px 4px;font-size:10px}.admin-tab.active{background:#fff;border-radius:8px;font-weight:800}.a-panel{display:none;padding:11px}.a-panel.active{display:block}.admin-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:9px}.admin-card h3{font-size:13px;margin:0 0 9px}.admin-card h4{font-size:10px;margin:12px 0 6px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions .btn{font-size:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:7px}.timer-big{font-size:27px;font-weight:850}.admin-progress{height:6px;background:#ece9e3;border-radius:8px;overflow:hidden;margin:8px 0}.admin-progress i{display:block;height:100%;background:var(--gold)}.impact-row{display:grid;grid-template-columns:34px 1fr 80px;align-items:center;gap:7px;padding:5px 0}.impact-row input{width:100%;border:1px solid #ddd;border-radius:7px;padding:6px;text-align:right}.tail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.tail{display:grid;grid-template-columns:28px 1fr 45px;align-items:center;background:#f8f7f4;border-radius:8px;padding:6px;font-size:9px}.tail input{width:42px;border:1px solid #ddd;border-radius:6px;padding:4px}.preview{background:#f6f2e9;border-left:3px solid var(--gold);padding:9px;font-size:9px;line-height:1.6;margin-top:8px}.monitor-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.monitor-box{background:#f7f6f3;border-radius:9px;padding:9px}.monitor-box span{font-size:8px;color:var(--muted)}.monitor-box b{display:block;font-size:15px;margin-top:3px}.log{font-size:9px;border-left:2px solid #ddd;padding:3px 0 9px 10px;margin-left:4px}.log time{color:var(--muted);display:block;font-size:8px}.toast{display:none;position:fixed;z-index:60;top:12px;left:50%;transform:translateX(-50%);width:min(405px,calc(100% - 22px));background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;box-shadow:0 12px 35px #1114}.toast.show{display:block}.limit{font-size:7px;background:#f4dfe1;color:#9a414a;padding:2px 4px;border-radius:4px}
-@media(min-width:760px){.shell.admin-shell{max-width:980px}.admin-kpi{grid-template-columns:repeat(4,1fr)}.a-panel{max-width:900px;margin:auto}.admin-cols{display:grid;grid-template-columns:1fr 1fr;gap:9px}.admin-cols .admin-card{margin:0}}
-</style><style id="v63">
-.hero{height:150px!important;background:linear-gradient(90deg,rgba(19,40,34,.73),rgba(19,40,34,.14)),url(./assets/hero.webp) center 52%/cover no-repeat!important}
-.hero-meta{font-size:0!important}.hero-meta:before{content:'● 市场交易中';font-size:10px}body.closing .hero-meta:before{content:'收盘倒计时 05:00';color:#ffe3aa;font-size:11px;font-weight:800}
-.spark63{width:68px;height:26px;display:block}.spark63 polyline{fill:none;stroke:var(--up);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.spark63.down polyline{stroke:var(--down)}
-.detail63{height:125px;background:#f8f7f3;border-radius:12px;padding:8px;margin:10px 0}.detail63 svg{width:100%;height:100%}.detail63 polyline{fill:none;stroke-width:2}.ranges63{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}.ranges63 button{border:1px solid var(--line);background:#faf9f7;border-radius:8px;padding:7px}.ranges63 button.on{background:var(--deep);color:white}
-.sell63{border:1px solid #c7ddd6;background:#edf7f3;color:var(--down);border-radius:8px;padding:6px 9px}.rank63{background:linear-gradient(130deg,#263d38,#395951);color:white;border-radius:15px;padding:14px;margin-bottom:9px}.rank63 .big{font-size:28px;font-weight:850}.rank63grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.rank63grid div{background:#ffffff14;padding:8px;border-radius:8px}.rank63grid span{font-size:8px;color:#cad9d5;display:block}.rank63 p{font-size:10px;color:#dce5e2}
-.rules p{margin:8px 0!important}.v63src{font-size:7px;color:#999;text-align:center;margin-top:12px}
-</style><style id="v66-refine">
-.stock{padding:13px 10px!important;min-height:62px;grid-template-columns:34px minmax(92px,1fr) 68px 62px 9px!important;border-bottom:1px solid #eeeae2!important;background:#fff!important}.stock:active{background:#faf7f0!important}.stock .code{width:30px;height:30px;border-radius:9px;background:#f1eadc;color:#6d5b38}.stock .sname{font-size:12px;letter-spacing:.1px}.stock .industry{font-size:8px;margin-top:3px}.stock .price{font-size:12px}.stock .chg{font-size:8px;margin-top:3px}.card-list{border-radius:16px;box-shadow:0 8px 25px rgba(34,39,41,.045)}
-.trade-head{padding-bottom:5px}.trade-grid{margin-top:10px}.info{background:#f7f6f2;border:1px solid #eeebe4}.quick button{font-size:9px;padding:9px 3px;border-radius:9px}.max64{border:1px solid #e8e1d2;background:#faf7f0!important}.primary{letter-spacing:.3px}.news-shelf65{gap:10px}.issue65{box-shadow:0 5px 18px rgba(35,38,37,.04)}.issue65.latest{box-shadow:0 9px 24px rgba(175,140,71,.13)}
-</style><style id="v67-premium">
-:root{--lux-bg:#f4f2ed;--lux-paper:#fffefa;--lux-ink:#1e2525;--lux-muted:#92948f;--lux-line:#ebe7de;--lux-deep:#233d36;--lux-gold:#bd9b5d}
-body{background:#dedbd4}.shell{background:var(--lux-bg)}
-/* Market list: one continuous sheet, no operational copy */
-.card-list{background:var(--lux-paper)!important;border:1px solid var(--lux-line)!important;border-radius:18px!important;box-shadow:0 12px 35px rgba(35,40,38,.055)!important;overflow:hidden}.stock{min-height:68px!important;padding:13px 12px!important;grid-template-columns:32px minmax(98px,1fr) 74px 63px!important;column-gap:9px!important;border:0!important;border-bottom:1px solid var(--lux-line)!important;background:transparent!important}.stock:last-child{border-bottom:0!important}.stock>div:last-child{display:none}.stock .code{width:29px!important;height:29px!important;border-radius:9px!important;background:#f3ecde!important;color:#75613a!important;font-size:8px!important}.stock .sname{font-size:12px!important;line-height:1.25;font-weight:750!important}.stock .industry{font-size:8px!important;color:#a0a19d!important;margin-top:4px!important}.stock .price{font-size:12px!important;font-variant-numeric:tabular-nums}.stock .chg{font-size:8px!important;margin-top:3px!important}.trade-status64{display:none!important}.spark63,.spark{width:74px!important;height:26px!important}.section-head{padding:9px 3px 8px!important}
-/* Bottom sheet: fewer boxes, clear hierarchy */
-.sheet{background:var(--lux-paper)!important;border-radius:28px 28px 0 0!important;padding:18px!important}.trade-head{padding:3px 42px 8px 0!important}.trade-head h2{font-size:19px!important}.quote{font-size:18px!important}.detail63{height:138px!important;background:#f7f5f0!important;border:0!important;border-radius:16px!important;margin:10px 0 8px!important}.ranges63{background:#efede8;border-radius:12px;padding:3px;gap:2px!important}.ranges63 button{border:0!important;background:transparent!important;padding:8px!important;color:#777}.ranges63 button.on{background:#fff!important;color:var(--lux-ink)!important;box-shadow:0 3px 9px rgba(25,30,28,.08)}.seg{margin:14px 0 10px!important;border-bottom:1px solid var(--lux-line)}.seg button{font-weight:700}.trade-grid{gap:0!important;border-top:1px solid var(--lux-line);border-bottom:1px solid var(--lux-line);padding:9px 0}.trade-grid .info{border:0!important;background:transparent!important;border-radius:0!important;padding:5px 9px!important}.trade-grid .info+.info{border-left:1px solid var(--lux-line)!important}.amount{margin-top:16px!important}.amount input{border:0!important;border-bottom:1.5px solid #cfc8bc!important;border-radius:0!important;background:transparent!important;padding:8px 1px!important;font-size:28px!important;font-weight:760!important;box-shadow:none!important}.amount input:focus{border-bottom-color:var(--lux-gold)!important;outline:none}.quick{grid-template-columns:repeat(3,1fr)!important;gap:6px!important}.quick button{border:1px solid #e2ddd3!important;background:#fbfaf7!important;border-radius:10px!important;padding:9px 2px!important;color:#555!important}.max64{margin-top:9px!important;border:0!important;background:#f5f1e8!important;padding:10px!important}.estimate,.position-note{border-bottom:1px solid var(--lux-line);padding:11px 1px!important}.primary{border-radius:13px!important;padding:14px!important;background:var(--lux-deep)!important}
-/* Holdings */
-.hold-row{min-height:68px;padding:12px!important}.sell63,.sell-mini{border:0!important;background:#edf5f2!important;color:#2f806d!important;border-radius:9px!important;padding:7px 11px!important}
-/* News shelf: elegant newspaper covers */
-#newsSheet>h2{font-family:Georgia,"Songti SC",serif;font-size:20px!important;letter-spacing:.5px}.issue65{border:1px solid #e7e0d3!important;border-radius:16px!important;padding:16px!important;box-shadow:none!important;background:#fffefa!important}.issue65.latest{min-height:178px!important;padding:22px!important;background:linear-gradient(145deg,#f3e3bd,#fbf5e8)!important;border-color:#d1b06e!important;box-shadow:0 13px 28px rgba(158,127,67,.14)!important}.issue65.latest:before{content:'MARKET FLASH';font-family:Georgia,serif;font-size:9px;letter-spacing:2px;color:#685a3d}.issue65 .no{margin-top:8px;font-size:30px!important;letter-spacing:1px}.issue65 .headline{font-family:Georgia,"Songti SC",serif;font-size:16px!important;margin:8px 0!important}.issue65 .meta{font-size:9px!important}.issue65 .badge{padding:4px 9px!important;background:var(--lux-deep)!important}.shelf-title65{margin:15px 2px 8px!important;font-size:10px!important;letter-spacing:1px!important}.paper65{padding:2px}.paper65 header{padding:4px 0 13px!important;border-bottom:3px double #2c302f!important}.paper65 .mast{font-size:9px!important}.paper65 .issue-no{font-size:34px!important;margin:4px 0}.newsrow65{padding:16px 0!important}.newsrow65 h4{font-size:15px!important;line-height:1.45}.newsrow65 p{font-size:11px!important;line-height:1.75!important}
-/* Rank */
-.rank63{border-radius:18px!important;padding:17px!important;box-shadow:0 12px 27px rgba(30,55,48,.15)}
-</style></head><body><main id="shell" class="shell">
-<section id="loginView" class="login"><div id="loginTitle" class="login-title">羊市风云</div><div class="login-sub">信息 · 判断 · 时机</div><div class="login-card"><div class="field"><label>姓名</label><input id="loginName" maxlength="30" autocomplete="name" placeholder="请输入名单里的姓名"></div><div class="field"><label>工号</label><input id="loginId" maxlength="30" autocomplete="username" placeholder="请输入工号"></div><button id="loginBtn" class="btn primary">进入市场</button><div style="font-size:10px;color:#8a8e92;text-align:center;margin-top:9px">请使用名单里的姓名和工号</div></div></section>
-<section id="playerView" class="hidden"><header class="hero"><div id="secretTitle" class="hero-title">羊市风云</div><div class="hero-meta">市场进行中 · 剩余 <b id="gameClock">105:00</b></div><button id="rulesBtn" class="rule">规则</button></header><div class="player-body"><div class="summary"><div class="asset-top"><div><div class="label">总资产</div><div id="totalAsset" class="asset">¥10,000.00</div></div><div id="returnRate" class="return">+0.00%</div></div><div class="stats"><div class="stat"><span class="label">可用资金</span><b id="cash">¥10,000.00</b></div><div class="stat"><span class="label">持仓市值</span><b id="holdingValue">¥0.00</b></div><div id="rankJump" class="stat"><span class="label">排名</span><b id="myRank">#1 ›</b></div></div></div><div id="flashCard" class="flash"><div class="flash-head"><span>MARKET FLASH · 市场快讯</span><span id="flashPhase">等待更新</span></div><div id="flashTitle" class="flash-title">当前暂无新的市场动态</div><div id="flashSub" class="flash-sub">留意新闻、行业与现场数字信号 ›</div><div class="progress"><i id="flashProgress"></i></div></div><nav class="tabs"><button data-tab="market" class="tab active">行情</button><button data-tab="hold" class="tab">持仓</button><button data-tab="rank" class="tab">排行</button></nav><section id="marketPanel" class="panel active"><div class="section-head"><b>市场行情</b><span>10家公司 · 每5秒结算 · 更新于 <i id="lastUpdate" style="font-style:normal">--:--</i></span></div><div id="stockList" class="card-list"></div></section><section id="holdPanel" class="panel"><div class="section-head"><b>我的持仓</b><span>实时市值</span></div><div id="holdList" class="card-list"></div></section><section id="rankPanel" class="panel"><div class="section-head"><b>排行榜</b><span>每 45 秒更新 · 按总资产</span></div><div id="rank63"></div><div id="rankList" class="card-list"></div></section></div><div id="playerMask" class="mask"></div><section id="tradeSheet" class="sheet"><button class="close" data-close>×</button><div class="trade-head"><div id="tradeCode" class="code"></div><div><h2 id="tradeName"></h2><div id="tradeIndustry" class="industry"></div></div><div id="tradePrice" class="quote"></div></div><div id="detail63" class="detail63"></div><div class="ranges63"><button data-m="5">5分钟</button><button class="on" data-m="15">15分钟</button><button data-m="30">30分钟</button></div><div class="seg"><button id="buyTab" class="active buy">买入</button><button id="sellTab" class="sell">卖出</button></div><div class="trade-grid"><div class="info">可用资金<br><b id="tradeCash"></b></div><div class="info">本分钟<br><b id="tradeQuota"></b></div></div><div class="amount"><span id="amountLabel" class="label">买入金额</span><input id="tradeAmount" type="number" inputmode="decimal" value="500"><div class="quick"><button data-ratio="25">25%</button><button data-ratio="50">50%</button><button data-ratio="75">75%</button><button data-ratio="100">MAX</button></div></div><div class="estimate"><span>预计结果</span><b id="tradeEstimate"></b></div><div class="position-note" style="font-size:9px;color:#999;margin-top:-4px">成交价以服务器当前价为准；行情每 5 秒更新一次。</div><button id="submitTrade" class="btn primary" style="width:100%"></button></section><section id="newsSheet" class="sheet"><button class="close" data-close>×</button><h2 style="margin:2px 0 4px">市场情报</h2><div id="currentNews"></div><h3 style="font-size:12px;margin-top:18px">最新动态</h3><div id="newsHistory"></div></section></section>
-<section id="adminView" class="admin"><header class="admin-top"><div class="admin-topline"><div><h2>羊市风云 · CONTROL</h2><div id="adminStatus" class="statusdot">● 市场运行中</div></div><button id="exitAdmin" class="btn soft">退出</button></div><div class="admin-kpi"><div class="kpi"><span>剩余时间</span><b id="aClock">105:00</b></div><div class="kpi"><span>参与玩家</span><b>0</b></div><div class="kpi"><span>交易数</span><b id="tradeCount">0</b></div><div class="kpi"><span>当前新闻</span><b id="aNews">无</b></div></div></header><nav class="admin-tabs"><button data-atab="market" class="admin-tab active">市场</button><button data-atab="news" class="admin-tab">新闻</button><button data-atab="draw" class="admin-tab">抽奖</button><button data-atab="monitor" class="admin-tab">监控</button></nav>
-<section id="a-market" class="a-panel active"><div class="admin-cols"><div class="admin-card"><h3>市场状态</h3><div class="timer-big" id="marketTimer">105:00</div><div class="admin-progress"><i id="gameProgress"></i></div><div class="actions"><button id="openMarket" class="btn gold">开市</button><button id="pauseMarket" class="btn soft">暂停市场</button><button id="closeMarket" class="btn danger">闭市</button></div></div><div class="admin-card"><h3>基础行情</h3><div class="two"><div class="field"><label>波动强度</label><select id="volatility"><option value="0.75">温和</option><option value="1" selected>标准</option><option value="1.3">活跃</option></select></div><div class="field"><label>每分钟封顶</label><input value="±10%" disabled></div></div><h4>单股即时干预</h4><div class="two"><div class="field"><select id="manualStock"></select></div><div class="field"><select id="manualPct"><option value="2">+2%</option><option value="5">+5%</option><option value="-2">-2%</option><option value="-5">-5%</option></select></div></div><div class="actions"><button id="manualApply" class="btn gold">执行调整</button><button id="forceTick" class="btn soft">立即结算一次</button></div></div></div></section>
-<section id="a-news" class="a-panel"><div class="admin-card"><h3>当前市场快讯</h3><div id="activeNewsAdmin" class="preview">当前无新闻影响</div><div class="actions"><button id="endNews" class="btn danger">提前结束影响</button></div></div><div class="admin-card"><h3>新闻控制</h3><div class="two"><div class="field"><label>模板</label><select id="newsSelect"></select></div><div class="field"><label>级别</label><select id="newsLevel"><option value="1">地区</option><option value="2">国内</option><option value="3">国际</option></select></div></div><div class="field"><label>标题</label><input id="newsTitleEdit"></div><div class="field"><label>正文</label><textarea id="newsBodyEdit" rows="3"></textarea></div><div class="field"><label>相关领域</label><input id="newsTagsEdit"></div><h4>10家公司总影响（%）</h4><div id="impactEditor"></div><div class="preview">释放方式：5 分钟平均释放，每分钟 20%；单分钟涨跌仍受 ±10% 封顶</div><div class="actions"><button id="publishNews" class="btn gold">立即发布</button><button id="scheduleNews" class="btn soft">20分钟后发布</button><button id="delayNews" class="btn soft">延迟5分钟</button><button id="skipNews" class="btn danger">跳过计划</button></div></div></section>
-<section id="a-draw" class="a-panel"><div class="admin-card"><h3>抽奖行情控制</h3><div class="two"><div class="field"><label>奖项</label><select id="prize"><option value="1.5">普通奖 +1.5%</option><option value="2.5">三等奖 +2.5%</option><option value="3.5" selected>二等奖 +3.5%</option><option value="5">一等奖 +5.0%</option></select></div><div class="field"><label>释放</label><select id="drawDuration"><option value="2">2分钟</option><option value="4" selected>4分钟</option><option value="5">5分钟</option></select></div></div><div class="field"><label>中奖员工工号（每行/空格/逗号均可）</label><textarea id="winnerIds" rows="4" placeholder="DG240137&#10;DG240218&#10;DG240259"></textarea></div><div class="actions"><button id="parseIds" class="btn soft">解析工号尾号</button><button id="clearTails" class="btn soft">清空</button></div><h4>尾号统计</h4><div id="tailGrid" class="tail-grid"></div><div id="drawPreview" class="preview">解析后将在这里预览影响公司。</div><div class="actions"><button id="triggerDraw" class="btn gold">确认发布抽奖行情</button></div></div></section>
-<section id="a-monitor" class="a-panel"><div class="admin-card"><h3>实时监控</h3><div class="monitor-grid"><div class="monitor-box"><span>参与玩家</span><b>—</b></div><div class="monitor-box"><span>本分钟交易</span><b id="minuteTrades">0</b></div><div class="monitor-box"><span>涨幅最大</span><b id="topUp">--</b></div><div class="monitor-box"><span>跌幅最大</span><b id="topDown">--</b></div></div></div><div class="admin-card"><h3>事件时间轴</h3><div id="eventLog"></div></div></section></section>
-</main><div id="adminPass" class="modal"><div class="modal-card"><h3>管理员入口</h3><div class="field"><input id="adminPwd" type="text" placeholder="演示模式：admin1:密码 或 admin2:密码" ></div><button id="adminEnter" class="btn primary" style="width:100%;margin-top:10px">进入后台</button><button id="adminCancel" class="btn soft" style="width:100%;margin-top:7px">取消</button></div></div><div id="rulesModal" class="modal"><div class="modal-card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">游戏规则</h3><button id="rulesClose" class="btn soft">关闭</button></div><div class="rules"><p>1. 用初始资金交易10家公司，收盘时总资产最高者获胜。</p><p>2. 股价持续波动，情报、现场事件和抽奖都可能改变走势。</p><p>3. 每期 MARKET FLASH 真假消息混杂，哪条有用自己判断。</p><p>4. 小道消息：抽奖时，中奖号码的“尾巴”似乎和股票编号有点门道。</p><p>5. 买入按金额，每家公司每分钟最多买入1次。</p><p>6. 卖出按股数，每家公司每分钟最多卖出1次。</p><p>7. 单家公司持仓市值不得超过当前总资产的50%。</p><p>8. 单只股票每分钟综合涨跌幅最高+10%，最低-10%。</p><p>9. 点进公司可查看当前价格和最近走势。</p><p>10. 排名按现金加持仓市值计算，并随市场实时变化。</p><p>11. 宣布闭市后进入最后5分钟，倒计时结束停止交易。</p><p>12. 消息不一定真，巧合不一定巧，发现规律的人先吃到羊。</p><div class="v63src">羊市风云 · 2027 年会</div></div></div></div></div><div id="toast" class="toast"></div>
-<script src="../roster.js?v=3"></script><script src="../auth.js?v=3"></script>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>羊市风云 · 2027 年会</title>
+<style>
+:root{--gold:#d4af55;--gold2:#f2d58c;--line:rgba(212,175,85,.38);--paper:#f7f0e2;--muted:#a89f8c;--up:#e0605f;--down:#33a07f;--serif:"STKaiti","KaiTi",serif;--sans:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--paper);font-family:var(--sans);background:radial-gradient(circle at 10% 88%,rgba(212,175,85,.15),transparent 42%),radial-gradient(circle at 92% 10%,rgba(212,175,85,.07),transparent 36%),linear-gradient(160deg,#151310,#08080a);padding:max(14px,env(safe-area-inset-top)) 14px max(30px,env(safe-area-inset-bottom))}
+.app{max-width:460px;margin:auto}
+.hidden{display:none!important}
+.head{display:flex;justify-content:space-between;align-items:center}
+.sub{font-size:10px;letter-spacing:4px;color:#c7b27f}
+.logo{font-family:var(--serif);font-size:25px;color:var(--gold2);letter-spacing:3px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:11px;color:var(--gold2);white-space:nowrap}
+.pill.open{background:rgba(212,175,85,.16)}
+.pill.closed{opacity:.6}
+.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,#1c1915cc,#0d0d0fcc);padding:15px;margin-top:14px}
+.muted{font-size:11px;color:var(--muted)}
+.gold{color:var(--gold2)}
+.big{font-size:26px;font-weight:900;color:var(--gold2);letter-spacing:.5px}
+.assetTop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.assetTop .right{text-align:right}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#0b0b0dcc;border:1px solid #ffffff12;border-radius:12px;padding:9px 10px;text-align:center}
+.stat small{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}
+.stat b{font-size:13px;font-weight:800;color:#e7dcc4}
+.meta{display:flex;justify-content:space-between;margin-top:11px;font-size:10px;color:var(--muted);border-top:1px solid #ffffff10;padding-top:9px}
+.flash{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px 13px;background:linear-gradient(120deg,#241f17,#0e0e10);cursor:pointer;transition:.2s}
+.flash.new{border-color:rgba(242,213,140,.65);box-shadow:0 8px 26px rgba(174,140,72,.22)}
+.flashHead{display:flex;justify-content:space-between;font-size:9px;letter-spacing:1px;color:#a2957a}
+.flashTitle{font-size:14px;font-weight:800;margin:7px 0 4px;line-height:1.35;color:#f0e7d5}
+.flashSub{font-size:9px;color:#8f8574}
+.progress{height:3px;border-radius:3px;background:#ffffff18;margin-top:9px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6c2e,#f2d58c);transition:width .3s}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#1a1713;border:1px solid #ffffff10;border-radius:13px;padding:4px;margin-top:14px}
+.tabs button{margin:0;width:100%;border:0;background:transparent;color:#9a9184;font-size:12px;font-weight:700;padding:9px;border-radius:9px;cursor:pointer;min-height:0}
+.tabs button.on{background:linear-gradient(90deg,#8a6c2e,#d4af55);color:#0b0b0d}
+.panel{display:none}
+.panel.on{display:block}
+.list{padding:4px 0 0}
+.stock{display:grid;grid-template-columns:34px 1fr 64px 70px;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #ffffff0e;cursor:pointer}
+.stock:last-child{border-bottom:0}
+.code{width:32px;height:32px;border-radius:9px;background:rgba(212,175,85,.14);border:1px solid rgba(212,175,85,.22);display:grid;place-items:center;font-size:9px;font-weight:800;color:var(--gold2)}
+.stock b{display:block;font-size:13px;font-weight:700;color:#eee4d1}
+.stock .ind,.holdRow .ind{display:block;font-size:9px;color:#8b8272;margin-top:2px}
+.spark{width:64px;height:24px}
+.spark polyline{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.spark.up polyline{stroke:#e0605f}
+.spark.down polyline{stroke:#33a07f}
+.price{text-align:right;font-size:14px;font-weight:800}
+.price.up{color:#e0605f}
+.price.down{color:#33a07f}
+.price .chg{display:block;font-size:9px;font-weight:600;opacity:.9;margin-top:2px}
+.holdRow{display:grid;grid-template-columns:34px 1fr 66px;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #ffffff0e}
+.holdRow:last-child{border-bottom:0}
+.holdRow b{display:block;font-size:13px}
+.sellBtn{margin:0;width:auto;border:1px solid rgba(212,175,85,.5);background:transparent;color:var(--gold2);border-radius:999px;padding:6px 13px;font-size:11px;font-weight:700;cursor:pointer;min-height:0}
+.empty{text-align:center;color:#8b8272;font-size:12px;padding:26px 0}
+.rankRow{display:grid;grid-template-columns:30px 1fr 78px;gap:6px;align-items:center;padding:9px 4px;border-bottom:1px solid #ffffff0e;font-size:12px}
+.rankRow.me{background:rgba(212,175,85,.1);border-radius:8px}
+.rankRow b:first-child{color:var(--gold);font-size:11px}
+.rankRow .rname{color:#e7dcc4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankRow .rval{text-align:right;font-weight:800;color:var(--gold2);font-size:12px}
+.lbl{font-size:10px;color:var(--muted);letter-spacing:2px}
+.no{font-size:34px;font-weight:900;color:var(--gold2);line-height:1.1;margin:2px 0}
+.gapGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gapGrid div{background:#0b0b0dcc;border:1px solid #ffffff12;border-radius:11px;padding:9px 10px}
+.gapGrid span{display:block;font-size:9px;color:var(--muted);margin-bottom:3px}
+.gapGrid b{font-size:12px;color:#e7dcc4}
+.rank63 p{margin:11px 0 0;font-size:11px;line-height:1.7;color:#b3a88f}
+.note{font-size:10px;color:#6f685b;text-align:center;margin-top:14px;letter-spacing:1px}
+input,button,textarea,select{font-family:inherit}
+button{width:100%;border-radius:13px;border:1px solid transparent;padding:12px;font-size:14px;font-weight:800;cursor:pointer;min-height:46px;background:linear-gradient(90deg,#8a6c2e,#d4af55);color:#0b0b0d;margin-top:9px}
+button.ghost{background:transparent;color:var(--gold2);border-color:rgba(212,175,85,.45)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{width:100%;background:#0b0b0d;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--paper);font-size:14px;outline:none;margin-top:9px}
+.mask{position:fixed;inset:0;background:rgba(6,6,7,.72);z-index:60;display:none}
+.mask.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:86vh;overflow:auto;background:linear-gradient(180deg,#1a1713,#0c0c0e);border-top:1px solid rgba(212,175,85,.45);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(104%);transition:transform .24s ease;max-width:460px;margin:auto}
+.sheet.on{transform:translateY(0)}
+.sheet .close{position:absolute;right:12px;top:12px;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(212,175,85,.3);background:transparent;color:var(--gold2);font-size:16px;line-height:1;margin:0}
+.tradeHead{display:flex;align-items:flex-start;gap:10px;padding-right:40px}
+.tradeHead h2{margin:3px 0 2px;font-size:19px;color:#f0e7d5}
+.quote{margin-left:auto;font-size:20px;font-weight:900;color:var(--gold2)}
+.chart{height:110px;margin-top:12px;border:1px solid #ffffff10;border-radius:12px;background:#0a0a0c;padding:4px;position:relative}
+.ranges{display:flex;gap:6px;justify-content:flex-end;margin-top:7px}
+.ranges button{width:auto;min-height:0;margin:0;padding:5px 12px;border-radius:999px;font-size:10px;font-weight:700;background:transparent;color:#9a9184;border:1px solid #ffffff14}
+.ranges button.on{background:rgba(212,175,85,.18);color:var(--gold2);border-color:rgba(212,175,85,.45)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:13px}
+.seg button{margin:0;background:transparent;border:1px solid #ffffff14;color:#9a9184;font-size:13px;min-height:42px}
+.seg button.on.buy{background:rgba(224,96,95,.16);border-color:rgba(224,96,95,.55);color:#f2a3a2}
+.seg button.on.sell{background:rgba(51,160,127,.16);border-color:rgba(51,160,127,.55);color:#7fd2b6}
+.tradeInfo{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:10px}
+.quota{font-size:10px;color:#8b8272;margin-top:7px;text-align:center}
+.newsItem{border-bottom:1px solid #ffffff0e;padding:11px 0}
+.newsItem:last-child{border-bottom:0}
+.newsMeta{font-size:9px;color:var(--gold);letter-spacing:1px}
+.newsItem h3{margin:6px 0;font-size:14px;color:#f0e7d5;line-height:1.4}
+.newsText{font-size:11px;line-height:1.75;color:#b3a88f}
+h3.sec{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--gold2)}
+.boot{text-align:center;padding:34px 18px}
+.boot .t{font-family:var(--serif);font-size:22px;color:var(--gold2);letter-spacing:2px}
+.boot .m{font-size:11px;line-height:1.8;color:#b3a88f;margin-top:10px}
+.boot .row{display:flex;gap:9px;margin-top:16px}
+.boot .row button{margin:0}
+.admin{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#120f0c,#08080a);overflow:auto;padding:calc(50px + env(safe-area-inset-top)) 14px 30px;display:none}
+.admin.on{display:block}
+.adminInner{max-width:460px;margin:auto}
+.adminBar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.adminBar b{font-family:var(--serif);font-size:20px;color:var(--gold2);font-weight:400;letter-spacing:2px}
+.adminBar button{width:auto;margin:0;min-height:0;padding:7px 13px;border-radius:999px;font-size:11px;background:transparent;border:1px solid rgba(212,175,85,.4);color:var(--gold2)}
+.atabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#1a1713;border:1px solid #ffffff10;border-radius:12px;padding:4px;margin-top:10px}
+.atabs button{margin:0;width:100%;min-height:0;padding:8px;border-radius:8px;font-size:11px;background:transparent;color:#9a9184;border:0;font-weight:700}
+.atabs button.on{background:rgba(212,175,85,.2);color:var(--gold2)}
+.apanel{display:none}
+.apanel.on{display:block}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi small{display:block;font-size:9px;color:var(--muted);margin-bottom:3px}
+.kpi b{font-size:12px;color:#e7dcc4}
+.barLine{height:5px;border-radius:5px;background:#ffffff14;margin-top:12px;overflow:hidden}
+.barLine i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6c2e,#f2d58c)}
+.impactRow{display:grid;grid-template-columns:26px 1fr 64px;gap:8px;align-items:center;font-size:11px;padding:3px 0;color:#cabfa7}
+.impactRow input{margin:0;padding:7px;font-size:12px;text-align:right;border-radius:8px}
+.tailGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px}
+.tail{background:#0b0b0dcc;border:1px solid #ffffff12;border-radius:10px;padding:7px;text-align:center}
+.tail b{display:block;font-size:11px;color:var(--gold2)}
+.tail input{margin:4px 0 0;padding:5px;font-size:12px;text-align:center;border-radius:7px}
+.logBox{max-height:200px;overflow:auto;font-size:10px;line-height:1.9;color:#9e9584;background:#0b0b0dcc;border:1px solid #ffffff10;border-radius:11px;padding:10px;margin-top:8px}
+.logBox b{color:var(--gold2);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div><div class="sub">YANG MARKET</div><div class="logo" id="pageTitle">羊市风云</div></div>
+    <div class="pill" id="statusPill">连接中…</div>
+  </div>
+
+  <div id="boot" class="card boot">
+    <div class="t" id="bootTitle">正在进入市场</div>
+    <div class="m" id="bootLine">正在校验身份…</div>
+    <div class="row hidden" id="bootActions">
+      <button id="bootRetry">重试</button>
+      <button class="ghost" id="bootPortal" style="margin:0">返回门户</button>
+    </div>
+  </div>
+
+  <main id="playerView" class="hidden">
+    <div class="card">
+      <div class="assetTop">
+        <div><div class="muted">总资产</div><div class="big" id="totalAsset">¥0.00</div></div>
+        <div class="right"><div class="muted">我的排名</div><div class="gold" id="myRank">--</div></div>
+      </div>
+      <div class="grid3">
+        <div class="stat"><small>现金</small><b id="cash">--</b></div>
+        <div class="stat"><small>持仓</small><b id="holdValue">--</b></div>
+        <div class="stat"><small>收益率</small><b id="returnRate">--</b></div>
+      </div>
+      <div class="meta"><span id="clockLine">等待开市 · --:--</span><span id="lastUpdate">--:--</span></div>
+    </div>
+
+    <div class="flash" id="flashCard">
+      <div class="flashHead"><span id="flashPhase">等待更新</span><span>市场快讯</span></div>
+      <div class="flashTitle" id="flashTitle">当前暂无新的市场动态</div>
+      <div class="flashSub" id="flashSub">留意新闻与现场信号 ›</div>
+      <div class="progress"><i id="flashProgress"></i></div>
+    </div>
+
+    <div class="tabs">
+      <button class="on" data-tab="market">行情</button>
+      <button data-tab="hold">持仓</button>
+      <button data-tab="rank">排行</button>
+    </div>
+
+    <section id="marketPanel" class="panel on"><div class="card list" id="stockList"><div class="empty">行情载入中…</div></div></section>
+    <section id="holdPanel" class="panel"><div class="card list" id="holdList"><div class="empty">此行无持仓</div></div></section>
+    <section id="rankPanel" class="panel"><div class="card" id="rank63"></div></section>
+
+    <div class="note">行情每 5 秒刷新 · 成交实时到账</div>
+  </main>
+</div>
+
+<div class="mask" id="mask"></div>
+
+<div class="sheet" id="tradeSheet">
+  <button class="close" id="tradeClose">×</button>
+  <div class="tradeHead">
+    <div>
+      <div class="muted" id="tradeCode">--</div>
+      <h2 id="tradeName">--</h2>
+      <div class="muted" id="tradeIndustry">--</div>
+    </div>
+    <div class="quote" id="tradePrice">0.00</div>
+  </div>
+  <div class="chart" id="detail63"></div>
+  <div class="ranges"><button data-m="15" class="on">15分</button><button data-m="60">60分</button></div>
+  <div class="seg"><button id="buyTab" class="on buy">买入</button><button id="sellTab" class="sell">卖出</button></div>
+  <input id="tradeAmount" type="number" inputmode="decimal" placeholder="买入金额（元）">
+  <div class="tradeInfo"><span id="tradeEstimate">--</span><span id="tradeCash">--</span></div>
+  <div class="quota" id="tradeQuota">本分钟：买入 可用 · 卖出 可用</div>
+  <button id="submitTrade">确认买入</button>
+</div>
+
+<div class="sheet" id="newsSheet">
+  <button class="close" id="newsClose">×</button>
+  <div id="currentNews"></div>
+  <h3 class="sec" style="margin-top:14px">历史快讯</h3>
+  <div id="newsHistory"></div>
+</div>
+
+<div class="sheet" id="rulesModal">
+  <button class="close" id="rulesClose">×</button>
+  <h3 class="sec">羊市风云 · 玩法</h3>
+  <div class="newsText">
+    · 初始资金 ¥10,000，收市按总资产排名。<br>
+    · 行情每 5 秒更新，同一只股票每分钟只能买一次、卖一次。<br>
+    · 单只股票持仓不超过总资产的 50%。<br>
+    · 市场快讯会分批释放影响，真假需要自己判断。<br>
+    · 抽奖环节的行情同样通过快讯释放，注意时点。
+  </div>
+  <button id="rulesOk" style="margin-top:16px">知道了</button>
+</div>
+
+<div class="admin" id="adminView">
+  <div class="adminInner">
+    <div class="adminBar"><b>主持台</b><button id="exitAdmin">退出后台</button></div>
+    <div class="atabs">
+      <button class="on" data-atab="market">市场</button>
+      <button data-atab="news">快讯</button>
+      <button data-atab="draw">抽奖</button>
+      <button data-atab="monitor">监控</button>
+    </div>
+
+    <section id="a-market" class="apanel on">
+      <div class="card">
+        <div class="kpi">
+          <div><small>状态</small><b id="adminStatus">--</b></div>
+          <div><small>在线玩家</small><b id="adminPlayers">--</b></div>
+          <div><small>已结算</small><b id="adminTick">--</b></div>
+        </div>
+        <div class="barLine"><i id="gameProgress"></i></div>
+        <div class="muted" id="aClock" style="margin-top:8px;text-align:center">--:--</div>
+      </div>
+      <button id="openMarket">开市 / 继续</button>
+      <button class="ghost" id="pauseMarket">暂停</button>
+      <button class="ghost" id="closeMarket">进入 5 分钟收盘倒计时</button>
+      <button class="ghost" id="forceTick">立即结算一次</button>
+    </section>
+
+    <section id="a-news" class="apanel">
+      <div class="card">
+        <input id="newsTitleEdit" placeholder="快讯标题">
+        <textarea id="newsBodyEdit" placeholder="正文（现场口播内容）" style="width:100%;min-height:80px;margin-top:9px;background:#0b0b0d;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--paper);font-size:13px;font-family:inherit;outline:none"></textarea>
+        <div class="muted" style="margin-top:10px">对 10 家公司的影响（%）</div>
+        <div id="impactEditor" style="margin-top:6px"></div>
+        <button id="publishNews">发布快讯</button>
+        <button class="ghost" id="endNews">提前结束当前快讯</button>
+      </div>
+    </section>
+
+    <section id="a-draw" class="apanel">
+      <div class="card">
+        <div class="muted">填写各尾号中奖人数，系统换算成对应公司行情</div>
+        <div class="tailGrid" id="tailGrid"></div>
+        <input id="prize" type="number" value="4" placeholder="影响百分比">
+        <div class="muted" id="drawPreview" style="margin-top:9px;line-height:1.7">填写后在此预览影响公司。</div>
+        <button id="triggerDraw">发布抽奖行情</button>
+        <button class="ghost" id="clearTails">清空尾号</button>
+      </div>
+      <div class="card">
+        <div class="muted">手动调整单只股票</div>
+        <select id="manualStock" style="width:100%;margin-top:9px;background:#0b0b0d;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--paper);font-size:13px;outline:none"></select>
+        <input id="manualPct" type="number" value="1" placeholder="涨跌百分比">
+        <button class="ghost" id="manualApply">执行调整</button>
+      </div>
+    </section>
+
+    <section id="a-monitor" class="apanel">
+      <div class="card">
+        <div class="kpi">
+          <div><small>领涨</small><b id="topUp">--</b></div>
+          <div><small>领跌</small><b id="topDown">--</b></div>
+          <div><small>我的成交</small><b id="tradeCount">--</b></div>
+        </div>
+      </div>
+      <div class="card"><div class="muted">操作日志</div><div class="logBox" id="eventLog"></div></div>
+    </section>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:100001;max-width:88vw;background:rgba(11,11,13,.96);border:1px solid rgba(212,175,85,.5);color:#f2d58c;font-size:12px;line-height:1.5;padding:9px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;text-align:center"></div>
+
+<script src="../roster.js?v=4"></script>
+<script src="../auth.js?v=4"></script>
+<script src="../vendor/supabase-js.js"></script>
+<script src="./config.js?v=4"></script>
 <script>
-/* 统一登录已生效时，直接在首屏隐藏羊市风云自己的登录框，避免登录页闪现。
-   登录失败时由 deploy-adapter 的失败页提供「管理员登录」入口，会移除这段样式。 */
 (function(){
+'use strict';
+var C=window.YM_DEPLOY_CONFIG||{};
+var AU=window.EVENT_AUTH.require('../');
+if(!AU)return;
+window.EVENT_AUTH.bar('../', null, '../portal.html');
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+function money(n){var v=Number(n)||0;return '¥'+v.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmt(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+var toastTimer=null;
+function toast(msg){
+  var el=$('toast');el.textContent=String(msg||'');el.style.opacity='1';el.style.transform='translate(-50%,0)';
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.style.opacity='0';el.style.transform='translate(-50%,-10px)'},2600);
+}
+
+if(!window.supabase||typeof window.supabase.createClient!=='function'){fail('联机组件加载失败，请刷新页面或换一个网络。');return}
+if(!C.SUPABASE_URL||!C.SUPABASE_PUBLISHABLE_KEY||String(C.SUPABASE_PUBLISHABLE_KEY).indexOf('PASTE_')===0){fail('尚未配置联机环境，请联系管理员。');return}
+
+var sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+
+var S={game:null,uid:null,profile:null,cash:0,stocks:[],hold:{},status:'waiting',endsAt:null,closingAt:null,tickNo:0,trades:0,news:null,history:[],rank:[],myRank:null,offset:0,current:0,side:'buy',detail:15,busy:false};
+var pollTimer=null,rankTimer=null,polling=false,rankLoading=false,pollErr=0,logs=[],usedMinute={};
+
+/* ---------- 登录 ---------- */
+async function apiLogin(displayName,employeeNo){
+  var loginUrl=C.LOGIN_URL||'/api/login';
+  var headers={'Content-Type':'application/json'};
+  if(/functions\/v1\//.test(loginUrl)){headers.apikey=C.SUPABASE_PUBLISHABLE_KEY;headers.Authorization='Bearer '+C.SUPABASE_PUBLISHABLE_KEY}
+  var res=await fetch(loginUrl,{method:'POST',headers:headers,body:JSON.stringify({employee_no:employeeNo,display_name:displayName})});
+  var data={};try{data=await res.json()}catch(e){}
+  if(!res.ok)throw new Error(data.error||'登录失败，请核对工号');
+  var sess=data.session;
+  if(!sess||!sess.access_token||!sess.refresh_token)throw new Error('登录服务返回异常，请联系管理员');
+  var r=await sb.auth.setSession({access_token:sess.access_token,refresh_token:sess.refresh_token});
+  if(r.error)throw r.error;
+  S.uid=(r.data&&r.data.user&&r.data.user.id)||null;
+  return data.profile||null;
+}
+async function loadProfile(){
+  if(!S.uid)return null;
+  var r=await sb.from('player_profiles').select('*').eq('user_id',S.uid).single();
+  if(r.error)return null;
+  return r.data;
+}
+
+/* ---------- 数据 ---------- */
+function idxOf(id){for(var i=0;i<S.stocks.length;i++)if(S.stocks[i].id===id)return i;return -1}
+function newsAge(n){if(!n||!n.published_at)return 0;var m=Math.floor((Date.now()-new Date(n.published_at).getTime())/60000);return Math.max(0,Math.min(4,m))}
+
+function applyPayload(payload,opts){
+  if(!payload||!Array.isArray(payload.stocks))return;
+  opts=opts||{};
+  var prev={};S.stocks.forEach(function(st,i){if(S.hold[i])prev[st.id]=S.hold[i]});
+  S.stocks=payload.stocks.map(function(st){
+    return {id:st.id,code:st.code,name:st.name,industry:st.industry,
+      price:(Number(st.price_cents)||0)/100,
+      chg:Number(st.minute_change_pct)||0,
+      totalChg:Number(st.change_pct)||0,
+      history:(st.price_history||[]).map(function(v){return Number(v)/100})};
+  });
+  S.hold={};
+  if(opts.holdings){
+    opts.holdings.forEach(function(r){var i=idxOf(r.stock_id);if(i>=0)S.hold[i]=Number(r.quantity)||0});
+  }else{
+    S.stocks.forEach(function(st,i){S.hold[i]=prev[st.id]||0});
+  }
+  if(Array.isArray(opts.rank))S.rank=opts.rank;
+  if(typeof opts.trades==='number')S.trades=opts.trades;
+  S.status=payload.status||'waiting';
+  S.endsAt=payload.ends_at||null;
+  S.closingAt=payload.closing_at||null;
+  S.tickNo=Number(payload.tick_no)||0;
+  S.offset=payload.server_time?new Date(payload.server_time).getTime()-Date.now():0;
+  S.news=payload.news&&payload.news.title?payload.news:null;
+  if(S.news)S.news.age=newsAge(S.news);
+  S.history=Array.isArray(payload.news_history)?payload.news_history:[];
+  $('lastUpdate').textContent=payload.server_time?new Date(payload.server_time).toLocaleTimeString('zh-CN',{hour12:false}):'--:--';
+  renderAll();
+}
+
+async function loadAll(){
+  var g=await sb.from('games').select('*').eq('code',C.GAME_CODE).single();
+  if(g.error)throw g.error;
+  S.game=g.data;
+  var snap=await sb.from('market_snapshots').select('*').eq('game_id',S.game.id).single();
+  if(snap.error)throw snap.error;
+  var r=await Promise.all([
+    sb.from('wallets').select('*').eq('game_id',S.game.id).eq('user_id',S.uid).single(),
+    sb.from('holdings').select('*').eq('game_id',S.game.id).eq('user_id',S.uid),
+    sb.from('orders').select('id',{count:'exact',head:true}).eq('game_id',S.game.id).eq('user_id',S.uid),
+    sb.rpc('get_leaderboard',{p_game_id:S.game.id,p_limit:100}),
+    sb.rpc('get_my_rank',{p_game_id:S.game.id})
+  ]);
+  S.cash=r[0].error?0:(Number(r[0].data.cash_cents)||0)/100;
+  S.rank=r[3].error?[]:(r[3].data||[]);
+  S.myRank=r[4].error?null:((r[4].data&&r[4].data[0])||null);
+  applyPayload(snap.data.payload,{holdings:r[1].error?[]:(r[1].data||[]),rank:S.rank,trades:r[2].error?0:(r[2].count||0)});
+  updateAdmin();
+}
+
+async function refreshPlayer(){
+  if(!S.game)return;
+  var r=await Promise.all([
+    sb.from('wallets').select('*').eq('game_id',S.game.id).eq('user_id',S.uid).single(),
+    sb.from('holdings').select('*').eq('game_id',S.game.id).eq('user_id',S.uid),
+    sb.from('orders').select('id',{count:'exact',head:true}).eq('game_id',S.game.id).eq('user_id',S.uid),
+    sb.rpc('get_leaderboard',{p_game_id:S.game.id,p_limit:100}),
+    sb.rpc('get_my_rank',{p_game_id:S.game.id})
+  ]);
+  if(!r[0].error)S.cash=(Number(r[0].data.cash_cents)||0)/100;
+  if(!r[1].error){
+    S.hold={};
+    (r[1].data||[]).forEach(function(row){var i=idxOf(row.stock_id);if(i>=0)S.hold[i]=Number(row.quantity)||0});
+  }
+  if(!r[2].error)S.trades=r[2].count||0;
+  if(!r[3].error)S.rank=r[3].data||[];
+  S.myRank=r[4].error?null:((r[4].data&&r[4].data[0])||null);
+  renderAll();
+}
+
+/* ---------- 轮询 ---------- */
+async function pollSnapshot(){
+  if(!S.game||polling||document.visibilityState==='hidden')return;
+  polling=true;
   try{
-    var u=window.EVENT_AUTH&&window.EVENT_AUTH.get?window.EVENT_AUTH.get():null;
-    if(u&&u.eid){
-      var st=document.createElement('style');
-      st.id='evtAutoLoginStyle';
-      st.textContent='#loginView{display:none!important}';
-      document.head.appendChild(st);
+    var r=await sb.from('market_snapshots').select('tick_no,payload').eq('game_id',S.game.id).single();
+    if(r.error){if(++pollErr===2)toast('行情更新失败，正在自动重试…');return}
+    pollErr=0;
+    if(r.data&&r.data.payload)applyPayload(r.data.payload);
+  }catch(e){if(++pollErr===2)toast('网络不稳定，行情正在自动重试…')}
+  finally{polling=false}
+}
+async function refreshRank(){
+  if(!S.game||rankLoading||document.visibilityState==='hidden')return;
+  rankLoading=true;
+  try{
+    var r=await Promise.all([sb.rpc('get_leaderboard',{p_game_id:S.game.id,p_limit:100}),sb.rpc('get_my_rank',{p_game_id:S.game.id})]);
+    if(!r[0].error)S.rank=r[0].data||[];
+    if(!r[1].error)S.myRank=(r[1].data&&r[1].data[0])||null;
+    renderRank();renderAsset();
+  }catch(e){}
+  finally{rankLoading=false}
+}
+function startPolling(){
+  stopPolling();
+  pollTimer=setInterval(pollSnapshot,5000);
+  rankTimer=setInterval(refreshRank,45000);
+  pollSnapshot();refreshRank();
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'){pollSnapshot();refreshRank()}
+  });
+}
+function stopPolling(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}if(rankTimer){clearInterval(rankTimer);rankTimer=null}}
+
+/* ---------- 渲染 ---------- */
+function portfolio(){
+  var h=0;S.stocks.forEach(function(st,i){h+=(S.hold[i]||0)*st.price});
+  return {h:h,total:S.cash+h};
+}
+function secLeft(){
+  var t=null;
+  if(S.status==='open'&&S.endsAt)t=new Date(S.endsAt).getTime();
+  else if(S.status==='closing'&&S.closingAt)t=new Date(S.closingAt).getTime();
+  if(!t)return 0;
+  return Math.max(0,Math.floor((t-(Date.now()+S.offset))/1000));
+}
+function statusInfo(){
+  if(S.status==='closed')return {text:'已收盘',cls:'closed',line:'市场已收盘'};
+  if(S.status==='closing')return {text:'收盘倒计时',cls:'open',line:'收盘倒计时 · 剩余 '+fmt(secLeft())};
+  if(S.status==='paused')return {text:'已暂停',cls:'closed',line:'市场已暂停'};
+  if(S.status==='open')return {text:'进行中',cls:'open',line:'市场进行中 · 剩余 '+fmt(secLeft())};
+  return {text:'等待开市',cls:'',line:'等待开市 · --:--'};
+}
+function tickClock(){
+  var info=statusInfo();
+  var cl=$('clockLine');if(cl)cl.textContent=info.line;
+  if(!$('playerView').classList.contains('hidden')){
+    $('statusPill').textContent=info.text;
+    $('statusPill').className='pill '+info.cls;
+  }
+  if($('adminView').classList.contains('on'))$('aClock').textContent=info.line;
+}
+function renderAsset(){
+  var p=portfolio(),ret=(p.total/10000-1)*100;
+  $('totalAsset').textContent=money(p.total);
+  $('cash').textContent=money(S.cash);
+  $('holdValue').textContent=money(p.h);
+  var el=$('returnRate');
+  el.textContent=(ret>=0?'+':'')+ret.toFixed(2)+'%';
+  el.style.color=ret>=0?'var(--up)':'var(--down)';
+  var me=null,rows=S.rank||[];
+  for(var i=0;i<rows.length;i++){if(rows[i].user_id===S.uid)me=rows[i]}
+  var myNo=(me&&me.rank)||(S.myRank&&S.myRank.rank)||null;
+  $('myRank').textContent=myNo?('#'+myNo+' ›'):'--';
+}
+function spark(st){
+  var v=(st.history||[]).slice(-30);
+  if(v.length<2)return '<svg class="spark" viewBox="0 0 64 24"></svg>';
+  var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v),span=(hi-lo)||1,pts=[];
+  v.forEach(function(val,i){pts.push(((i/(v.length-1))*60+2).toFixed(1)+','+(22-((val-lo)/span)*18).toFixed(1))});
+  return '<svg class="spark '+(st.chg<0?'down':'up')+'" viewBox="0 0 64 24"><polyline points="'+pts.join(' ')+'"/></svg>';
+}
+function renderStocks(){
+  var list=$('stockList');if(!list)return;
+  if(!S.stocks.length){list.innerHTML='<div class="empty">行情载入中…</div>';return}
+  list.innerHTML=S.stocks.map(function(st,i){
+    var chg=Number(st.chg)||0,down=chg<0;
+    return '<div class="stock" data-i="'+i+'">'+
+      '<div class="code">'+esc(st.code)+'</div>'+
+      '<div><b>'+esc(st.name)+'</b><span class="ind">'+esc(st.industry)+'</span></div>'+
+      spark(st)+
+      '<div class="price '+(down?'down':'up')+'">'+st.price.toFixed(2)+
+      '<span class="chg">'+(down?'':'+')+chg.toFixed(2)+'%'+(Math.abs(chg)>=9.999?' 停':'')+'</span></div>'+
+      '</div>';
+  }).join('');
+  list.querySelectorAll('.stock').forEach(function(row){row.onclick=function(){openTrade(Number(row.dataset.i))}});
+}
+function renderHold(){
+  var list=$('holdList');if(!list)return;
+  var rows=S.stocks.map(function(st,i){return {st:st,i:i,q:S.hold[i]||0}}).filter(function(r){return r.q>0});
+  if(!rows.length){list.innerHTML='<div class="empty">当前暂无持仓，去行情里选一家公司</div>';return}
+  list.innerHTML=rows.map(function(r){
+    return '<div class="holdRow"><div class="code">'+esc(r.st.code)+'</div>'+
+      '<div><b>'+esc(r.st.name)+'</b><span class="ind">'+r.q+' 股 · '+money(r.q*r.st.price)+'</span></div>'+
+      '<button class="sellBtn" data-sell="'+r.i+'">卖出</button></div>';
+  }).join('');
+  list.querySelectorAll('[data-sell]').forEach(function(btn){
+    btn.onclick=function(){openTrade(Number(btn.dataset.sell));setSide('sell')};
+  });
+}
+function renderRank(){
+  var box=$('rank63');if(!box)return;
+  var rows=(S.rank||[]).slice().sort(function(a,b){return Number(a.rank)-Number(b.rank)});
+  var me=null;
+  rows.forEach(function(r){if(r.user_id===S.uid)me=r});
+  if(!me&&S.myRank&&Number(S.myRank.rank)>0)me={user_id:S.uid,rank:S.myRank.rank,display_name:(S.profile&&S.profile.display_name)||'我',total_cents:S.myRank.total_cents};
+  var mine=portfolio().total;
+  var first=rows.length?Number(rows[0].total_cents)/100:mine;
+  var gap=Math.max(0,first-mine),gapPct=mine>0?(gap/mine)*100:0;
+  var msg='比赛刚开始，先观察一下市场。';
+  if(gap===0)msg='你现在就是头羊，后面的人可都盯着你。';
+  else if(gapPct<5)msg='已经咬住头羊了，再来一波！';
+  else if(gapPct<15)msg='已经能看到头羊了，下一波别掉队。';
+  else msg='头羊跑得有点远，先冲进前排再说。';
+  var top=rows.slice(0,20);
+  if(me&&!top.some(function(r){return r.user_id===S.uid}))top.push(me);
+  var body=top.length?top.map(function(r){
+    var isMe=r.user_id===S.uid;
+    return '<div class="rankRow '+(isMe?'me':'')+'"><b>'+String(r.rank).padStart(2,'0')+'</b>'+
+      '<span class="rname">'+esc(r.display_name)+(isMe?'（我）':'')+'</span>'+
+      '<span class="rval">'+money(Number(r.total_cents)/100)+'</span></div>';
+  }).join(''):'<div class="empty">排行榜正在生成</div>';
+  box.innerHTML='<div class="lbl">我的战况</div><div class="no">'+(me?('#'+me.rank):'--')+'</div>'+
+    '<div class="gold" style="font-size:13px">'+money(mine)+'</div>'+
+    '<div class="gapGrid"><div><span>距离第一</span><b>'+money(gap)+' · '+gapPct.toFixed(1)+'%</b></div>'+
+    '<div><span>当前排名</span><b>'+(me?('#'+me.rank):'--')+'</b></div></div>'+
+    '<p>'+msg+'</p><div style="height:12px"></div>'+body;
+}
+function renderFlash(){
+  var card=$('flashCard'),n=S.news;
+  card.className='flash';
+  if(!n){
+    $('flashPhase').textContent='等待更新';
+    $('flashTitle').textContent='当前暂无新的市场动态';
+    $('flashSub').textContent='留意新闻与现场信号 ›';
+    $('flashProgress').style.width='0';
+    return;
+  }
+  card.classList.add('new');
+  $('flashPhase').textContent='● 最新快讯';
+  $('flashTitle').textContent=n.title;
+  $('flashSub').textContent='第 '+(n.issue_no||'-')+' 期 · 点击查看全文 ›';
+  $('flashProgress').style.width=(Math.min(4,(n.age||0)+1)/5*100)+'%';
+}
+function renderAll(){renderAsset();renderStocks();renderHold();renderRank();renderFlash();fillAdminNames();tickClock();updateAdmin()}
+
+/* ---------- 交易 ---------- */
+function minuteKey(){return new Date(Date.now()+S.offset).toISOString().slice(0,16)}
+function quotaText(){
+  var st=S.stocks[S.current];if(!st)return;
+  var k=minuteKey();
+  var b=usedMinute[st.id+':buy']===k,s=usedMinute[st.id+':sell']===k;
+  $('tradeQuota').textContent='本分钟：买入 '+(b?'已用':'可用')+' · 卖出 '+(s?'已用':'可用');
+}
+function setSide(v){
+  S.side=v;
+  $('buyTab').classList.toggle('on',v==='buy');
+  $('sellTab').classList.toggle('on',v==='sell');
+  $('tradeAmount').placeholder=v==='buy'?'买入金额（元）':'卖出股数';
+  calcTrade();
+}
+function calcTrade(){
+  var st=S.stocks[S.current];if(!st)return;
+  var v=Number($('tradeAmount').value)||0;
+  if(S.side==='buy'){
+    $('tradeEstimate').textContent='预计 '+Math.floor(v/st.price)+' 股';
+    $('submitTrade').textContent=v>0?('确认买入 '+money(v)):'确认买入';
+  }else{
+    $('tradeEstimate').textContent='预计获得 '+money(v*st.price);
+    $('submitTrade').textContent=v>0?('确认卖出 '+Math.floor(v)+' 股'):'确认卖出';
+  }
+  $('tradeCash').textContent='可用 '+money(S.cash);
+  quotaText();
+}
+function sparkBig(minutes){
+  var st=S.stocks[S.current];
+  if(!st)return '<div style="padding:34px;text-align:center;color:#7a7264;font-size:11px">暂无走势</div>';
+  var take=Math.max(2,Number(minutes||15)*12);
+  var v=(st.history||[]).slice(-take);
+  if(v.length<2)return '<div style="padding:34px;text-align:center;color:#7a7264;font-size:11px">暂无足够走势</div>';
+  var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v),span=(hi-lo)||1,pts=[];
+  v.forEach(function(val,i){pts.push(((i/(v.length-1))*330+5).toFixed(1)+','+(100-((val-lo)/span)*86).toFixed(1))});
+  var pct=(v[v.length-1]/v[0]-1)*100,up=pct>=0;
+  return '<svg viewBox="0 0 340 110" preserveAspectRatio="none" style="width:100%;height:100%">'+
+    '<polyline points="'+pts.join(' ')+'" style="fill:none;stroke:'+(up?'#e0605f':'#33a07f')+';stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>'+
+    '</svg><div style="position:absolute;right:8px;bottom:5px;font-size:9px;padding:2px 6px;border-radius:6px;background:rgba(10,10,12,.82);color:'+(up?'#e0605f':'#33a07f')+'">最近 '+Number(minutes||15)+' 分钟 '+(up?'+':'')+pct.toFixed(2)+'%</div>';
+}
+function renderDetail(){$('detail63').innerHTML=sparkBig(S.detail)}
+function openTrade(i){
+  var st=S.stocks[i];if(!st)return;
+  S.current=i;
+  $('tradeCode').textContent=st.code;
+  $('tradeName').textContent=st.name;
+  $('tradeIndustry').textContent=st.industry;
+  $('tradePrice').textContent=st.price.toFixed(2);
+  $('tradePrice').style.color=st.chg<0?'var(--down)':'var(--up)';
+  $('tradeAmount').value='';
+  setSide(S.side);
+  renderDetail();
+  loadFullHistory(st);
+  openSheet('tradeSheet');
+}
+async function loadFullHistory(st){
+  try{
+    var r=await sb.from('stocks').select('price_history').eq('id',st.id).single();
+    if(r.error||!r.data||!Array.isArray(r.data.price_history))return;
+    st.history=r.data.price_history.map(function(v){return Number(v)/100});
+    if(S.stocks[S.current]&&S.stocks[S.current].id===st.id)renderDetail();
+  }catch(e){}
+}
+async function submitTrade(){
+  if(S.busy)return;
+  if(!S.game)return toast('尚未连接市场');
+  if(S.status!=='open')return toast('市场尚未开市或已收盘');
+  var st=S.stocks[S.current];if(!st)return;
+  var amount=Number($('tradeAmount').value);
+  if(!isFinite(amount)||amount<=0)return toast(S.side==='buy'?'请输入买入金额':'请输入卖出股数');
+  S.busy=true;
+  var btn=$('submitTrade');btn.disabled=true;
+  try{
+    var r=await sb.rpc('place_order',{p_game_id:S.game.id,p_stock_id:st.id,p_side:S.side,p_value:amount});
+    if(r.error)throw r.error;
+    usedMinute[st.id+':'+S.side]=minuteKey();
+    closeSheets();toast('订单已实时成交');
+    await refreshPlayer();
+  }catch(e){
+    if(/本分钟/.test(String(e.message||'')))usedMinute[st.id+':'+S.side]=minuteKey();
+    toast(e.message||'下单失败');
+  }finally{
+    S.busy=false;btn.disabled=false;calcTrade();
+  }
+}
+
+/* ---------- 弹层 ---------- */
+function openSheet(id){$('mask').classList.add('on');$(id).classList.add('on')}
+function closeSheets(){
+  $('mask').classList.remove('on');
+  document.querySelectorAll('.sheet').forEach(function(s){s.classList.remove('on')});
+}
+function renderNewsSheet(){
+  var n=S.news;
+  $('currentNews').innerHTML=n?
+    '<div class="newsItem"><div class="newsMeta">第 '+(n.issue_no||'-')+' 期 · '+(n.published_at?new Date(n.published_at).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit'}):'')+'</div>'+
+    '<h3>'+esc(n.title)+'</h3><div class="newsText">'+esc(n.body||'').replace(/\n/g,'<br>')+'</div>'+
+    '<div class="newsMeta" style="margin-top:8px;color:#8b8272">这条消息会在接下来几分钟内逐步影响市场，真假请自行判断。</div></div>'
+    :'<div class="empty">当前无正在进行的市场快讯</div>';
+  $('newsHistory').innerHTML=(S.history||[]).length?S.history.map(function(x){
+    return '<div class="newsItem"><div class="newsMeta">第 '+(x.issue_no||'-')+' 期 · 已消化</div><h3>'+esc(x.title)+'</h3><div class="newsText">'+esc(x.body||'')+'</div></div>';
+  }).join(''):'<div class="empty">暂无历史快讯</div>';
+}
+
+/* ---------- 后台 ---------- */
+var adminTaps=0,adminTapTimer=null;
+function tapTitle(){
+  adminTaps++;clearTimeout(adminTapTimer);
+  adminTapTimer=setTimeout(function(){adminTaps=0},1800);
+  if(adminTaps>=5){
+    adminTaps=0;
+    if(S.profile&&S.profile.is_admin){
+      $('adminView').classList.add('on');
+      updateAdmin();
+      sb.rpc('get_player_count').then(function(x){if(!x.error&&x.data!=null)$('adminPlayers').textContent=String(x.data)}).catch(function(){});
+    }
+    else toast('当前账号没有管理员权限');
+  }
+}
+function updateAdmin(){
+  if(!$('adminView').classList.contains('on'))return;
+  var info=statusInfo();
+  $('adminStatus').textContent=info.text;
+  $('adminTick').textContent=S.tickNo;
+  var pct=0;
+  if(S.status==='open'){var left=secLeft();pct=Math.max(0,Math.min(100,100-left/(35*60)*100))}
+  if(S.status==='closed')pct=100;
+  $('gameProgress').style.width=pct+'%';
+  var sorted=(S.stocks||[]).slice().sort(function(a,b){return b.chg-a.chg});
+  if(sorted.length){
+    $('topUp').textContent=sorted[0].name+' '+(sorted[0].chg>=0?'+':'')+sorted[0].chg.toFixed(2)+'%';
+    var last=sorted[sorted.length-1];
+    $('topDown').textContent=last.name+' '+last.chg.toFixed(2)+'%';
+  }
+  $('tradeCount').textContent=S.trades;
+  $('eventLog').innerHTML=logs.length?logs.map(function(l){return '<div>'+l.t+' · <b>'+esc(l.m)+'</b></div>'}).join(''):'<div>暂无操作</div>';
+}
+function logIt(msg){
+  logs.unshift({t:new Date().toLocaleTimeString('zh-CN',{hour12:false}),m:msg});
+  if(logs.length>60)logs.pop();
+  updateAdmin();
+}
+async function adminCall(action,payload){
+  if(!S.game)throw new Error('尚未连接市场');
+  var r=await sb.rpc('admin_action',{p_game_id:S.game.id,p_action:action,p_payload:payload||{}});
+  if(r.error)throw r.error;
+  logIt(action+(payload?' '+JSON.stringify(payload):''));
+  await refreshPlayer();
+  var online=$('adminPlayers');
+  if(online.textContent==='--'){
+    sb.rpc('get_player_count').then(function(x){if(!x.error&&x.data!=null)online.textContent=String(x.data)}).catch(function(){});
+  }
+  return r.data;
+}
+
+/* ---------- 启动 ---------- */
+function showBoot(title,line){
+  $('boot').classList.remove('hidden');
+  $('playerView').classList.add('hidden');
+  $('bootTitle').textContent=title;
+  $('bootLine').textContent=line;
+  $('bootActions').classList.add('hidden');
+}
+function fail(msg,title){
+  $('boot').classList.remove('hidden');
+  $('playerView').classList.add('hidden');
+  $('bootTitle').textContent=title||'暂时无法进入羊市风云';
+  $('bootLine').textContent=msg||'登录失败';
+  $('bootActions').classList.remove('hidden');
+  $('statusPill').textContent='未连接';
+}
+
+async function enter(profile){
+  S.profile=profile&&profile.employee_no?profile:await loadProfile();
+  S.uid=S.uid||(S.profile&&S.profile.user_id)||null;
+  $('boot').classList.add('hidden');
+  $('playerView').classList.remove('hidden');
+  await loadAll();
+  startPolling();
+  try{
+    if(!localStorage.getItem('ym_rules_seen')){
+      openSheet('rulesModal');
+      localStorage.setItem('ym_rules_seen','1');
     }
   }catch(e){}
+}
+
+async function boot(){
+  showBoot('正在进入市场','正在校验身份…');
+  var sess=null;
+  try{var r=await sb.auth.getSession();sess=r.data?r.data.session:null}catch(e){}
+  if(sess&&sess.user){
+    S.uid=sess.user.id;
+    try{await enter();return}
+    catch(e){console.error('恢复登录失败',e);await sb.auth.signOut().catch(function(){})}
+  }
+  var au=window.EVENT_AUTH.get();
+  if(!au||!au.eid)return fail('会话已失效，请返回门户重新登录。');
+  showBoot('正在进入市场','正在以 '+(au.name||au.eid)+' 进入…');
+  var official=(window.EVENT_ROSTER_MAP&&window.EVENT_ROSTER_MAP[au.eid])||'';
+  try{
+    var profile;
+    try{profile=await apiLogin(official||au.name||au.eid,au.eid)}
+    catch(first){
+      var alt=String(au.name||'').trim();
+      if(alt&&alt!==official)profile=await apiLogin(alt,au.eid);
+      else throw first;
+    }
+    await enter(profile);
+  }catch(e){
+    await sb.auth.signOut().catch(function(){});
+    fail(e.message||'登录失败');
+  }
+}
+
+/* ---------- 后台列表骨架 ---------- */
+function buildAdminLists(){
+  $('impactEditor').innerHTML=Array.from({length:10},function(_,i){
+    return '<div class="impactRow"><div class="code" style="width:26px;height:26px;font-size:8px">'+String(i+1).padStart(2,'0')+'</div>'+
+      '<span class="impactName">--</span><input class="impact-input" type="number" step="0.5" value="0"></div>';
+  }).join('');
+  $('tailGrid').innerHTML=Array.from({length:10},function(_,d){
+    return '<div class="tail"><b>'+d+'</b><input type="number" min="0" value="0"></div>';
+  }).join('');
+  $('manualStock').innerHTML=Array.from({length:10},function(_,i){
+    return '<option value="'+i+'">'+String(i+1).padStart(2,'0')+'</option>';
+  }).join('');
+}
+function fillAdminNames(){
+  var names=document.querySelectorAll('.impactName');
+  S.stocks.forEach(function(st,i){if(names[i])names[i].textContent=st.name});
+  var opts=$('manualStock').querySelectorAll('option');
+  S.stocks.forEach(function(st,i){if(opts[i])opts[i].textContent=st.code+' '+st.name});
+}
+function previewDraw(){
+  var prize=Number($('prize').value)||0,lines=[];
+  document.querySelectorAll('.tail input').forEach(function(inp,d){
+    var n=Number(inp.value)||0;
+    if(n&&S.stocks.length){
+      var i=d===0?9:d-1;
+      if(S.stocks[i])lines.push('尾号 '+d+' × '+n+' 人 → '+esc(S.stocks[i].name)+' +'+prize+'%');
+    }
+  });
+  $('drawPreview').innerHTML=lines.length?lines.join('<br>'):'填写后在此预览影响公司。';
+}
+
+/* ---------- 绑定 ---------- */
+$('pageTitle').onclick=tapTitle;
+$('statusPill').onclick=tapTitle;
+$('bootRetry').onclick=function(){location.reload()};
+$('bootPortal').onclick=function(){location.href='../portal.html'};
+
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+    var t=b.dataset.tab;
+    ['market','hold','rank'].forEach(function(k){$(k+'Panel').classList.toggle('on',k===t)});
+    if(t==='rank')refreshRank();
+  };
+});
+document.querySelectorAll('.atabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.atabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+    var t=b.dataset.atab;
+    ['market','news','draw','monitor'].forEach(function(k){$('a-'+k).classList.toggle('on',k===t)});
+    updateAdmin();
+  };
+});
+$('flashCard').onclick=function(){renderNewsSheet();openSheet('newsSheet')};
+$('mask').onclick=closeSheets;
+$('tradeClose').onclick=closeSheets;
+$('newsClose').onclick=closeSheets;
+$('rulesClose').onclick=closeSheets;
+$('rulesOk').onclick=closeSheets;
+$('submitTrade').onclick=submitTrade;
+$('tradeAmount').oninput=calcTrade;
+$('buyTab').onclick=function(){setSide('buy')};
+$('sellTab').onclick=function(){setSide('sell')};
+document.querySelectorAll('.ranges button').forEach(function(b){
+  b.onclick=function(){
+    S.detail=Number(b.dataset.m);
+    document.querySelectorAll('.ranges button').forEach(function(x){x.classList.toggle('on',x===b)});
+    renderDetail();
+  };
+});
+$('exitAdmin').onclick=function(){$('adminView').classList.remove('on')};
+
+$('openMarket').onclick=function(){adminCall('open').then(function(){toast('市场已开市')}).catch(function(e){toast(e.message)})};
+$('pauseMarket').onclick=function(){adminCall('pause').then(function(){toast('市场状态已切换')}).catch(function(e){toast(e.message)})};
+$('closeMarket').onclick=function(){if(!confirm('确认进入 5 分钟收盘倒计时？'))return;adminCall('closing').then(function(){toast('已进入收盘倒计时')}).catch(function(e){toast(e.message)})};
+$('forceTick').onclick=function(){adminCall('tick').then(function(){toast('已立即结算一次')}).catch(function(e){toast(e.message)})};
+$('endNews').onclick=function(){adminCall('end_news').then(function(){toast('已结束当前快讯')}).catch(function(e){toast(e.message)})};
+$('publishNews').onclick=function(){
+  var title=$('newsTitleEdit').value.trim(),body=$('newsBodyEdit').value.trim();
+  if(!title||!body)return toast('请填写标题和正文');
+  var impacts={},any=false;
+  document.querySelectorAll('.impact-input').forEach(function(inp,i){
+    var v=Number(inp.value)||0;
+    if(v&&S.stocks[i]){impacts[S.stocks[i].id]=v;any=true}
+  });
+  if(!any)return toast('请至少给一家公司填写影响百分比');
+  adminCall('news',{title:title,body:body,impacts:impacts,duration_min:5})
+    .then(function(){toast('快讯已发布');$('newsTitleEdit').value='';$('newsBodyEdit').value=''})
+    .catch(function(e){toast(e.message)});
+};
+$('manualApply').onclick=function(){
+  var st=S.stocks[Number($('manualStock').value)];if(!st)return toast('请选择公司');
+  adminCall('impact',{stock_id:st.id,pct:Number($('manualPct').value)||0}).then(function(){toast('已执行调整')}).catch(function(e){toast(e.message)});
+};
+$('clearTails').onclick=function(){document.querySelectorAll('.tail input').forEach(function(i){i.value='0'});previewDraw()};
+$('triggerDraw').onclick=function(){
+  var tails=[],any=false;
+  document.querySelectorAll('.tail input').forEach(function(i){var n=Number(i.value)||0;tails.push(n);if(n>0)any=true});
+  if(!any)return toast('请先填写尾号人数');
+  adminCall('draw',{tails:tails,prize:Number($('prize').value)||0}).then(function(){toast('抽奖行情已发布')}).catch(function(e){toast(e.message)});
+};
+$('tailGrid').addEventListener('input',previewDraw);
+$('prize').addEventListener('input',previewDraw);
+
+buildAdminLists();
+setInterval(tickClock,1000);
+boot();
 })();
 </script>
-<script>window.YM_REALTIME_ONLY=true;</script>
-<script>
-if(window.EVENT_AUTH.require('./')){
-const $=id=>document.getElementById(id);const companies=[['01','莞云智算','AI算力 · 云计算',12.60,1.18],['02','蓝湾能源','储能 · 新能源',9.85,1.12],['03','羲和食品','食品 · 酒饮',15.20,.96],['04','松湖精工','工具 · 自动化',8.32,1.02],['05','善岭生科','医药 · 生物科技',11.45,.85],['06','羚峰材料','稀土 · 新材料',20.15,1.20],['07','莞信数科','金融科技 · 支付',10.28,.88],['08','羡云文旅','酒店 · 文旅',13.66,1],['09','虎门联运','航运 · 跨境物流',7.92,1.08],['10','翔芯科技','芯片 · 半导体',18.74,1.24]];const templates=[{title:'松山湖重点园区启动新一轮智能设备升级',body:'园区计划更新一批算力与自动化设备，首批采购将在近期启动。',tags:'AI算力,制造,芯片',impact:[2.4,0,0,1.8,0,0,0,0,0,1.2]},{title:'国内储能设备安全标准正式发布',body:'新标准提高系统安全、寿命与核心部件要求，产业链将进入新一轮认证周期。',tags:'新能源,材料,制造',impact:[0,3.5,0,-1.2,0,1.4,0,0,0,0]},{title:'全球主要工业金属港口出现运输延误',body:'部分工业金属与关键原材料交付周期延长，企业正在评估库存和替代运输方案。',tags:'原材料,制造,能源,物流',impact:[0,-1.5,0,-3,0,6,0,0,2,0]},{title:'大湾区大型会展与文旅活动集中启动',body:'酒店、交通、餐饮与支付需求预计阶段性上升。',tags:'文旅,消费,支付,物流',impact:[0,0,2,0,0,0,.8,4,1,0]},{title:'先进制程关键设备出口政策调整',body:'全球半导体供应链可能重新配置，部分云计算项目开始评估替代方案。',tags:'芯片,AI算力,材料',impact:[-2,0,0,0,0,2,0,0,0,-5]}];
-let S={running:false,closed:false,sec:6300,minute:0,cash:10000,hold:{},lastBuy:{},lastSell:{},trades:0,minuteTrades:0,stocks:companies.map(c=>({code:c[0],name:c[1],industry:c[2],price:c[3],chg:0,vol:c[4],queue:[],history:[c[3]]})),news:null,history:[],scheduled:null,logs:[],player:null};let current=0,side='buy',timer,titleClicks=0,titleTimer;
-function money(n){return '¥'+n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}function log(type,text){S.logs.unshift({time:new Date().toLocaleTimeString('zh-CN',{hour12:false}),type,text});renderAdmin()}function portfolio(){let h=S.stocks.reduce((a,s,i)=>a+(S.hold[i]||0)*s.price,0);return{h,total:S.cash+h}}function gauss(){let u=Math.random()||.5,v=Math.random()||.5;return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-function tick(){if(window.YM_REALTIME_ONLY)return;if(!S.running||S.closed)return;S.minute++;S.minuteTrades=0;if(S.scheduled&&S.minute>=S.scheduled.at){applyNews(S.scheduled.data);S.scheduled=null}S.stocks.forEach(s=>{let natural=gauss()*.48*s.vol*(1+S.minute/240),event=0;s.queue=s.queue.filter(q=>{if(q.step<q.parts.length){event+=q.total*q.parts[q.step++];return q.step<q.parts.length}return false});let p=Math.max(-10,Math.min(10,natural+event));s.price=Math.max(.1,s.price*(1+p/100));s.chg=p;s.history.push(s.price);if(s.history.length>15)s.history.shift()});if(S.news){S.news.age++;if(S.news.age>=5){S.history.unshift({...S.news,done:true});log('NEWS',S.news.title+' 已被市场消化');S.news=null}}renderAll()}
-function renderAll(){$('gameClock').textContent=fmtTime(S.sec);let p=portfolio(),r=(p.total/10000-1)*100;$('totalAsset').textContent=money(p.total);$('cash').textContent=money(S.cash);$('holdingValue').textContent=money(p.h);$('returnRate').textContent=(r>=0?'+':'')+r.toFixed(2)+'%';$('returnRate').style.color=r>=0?'var(--up)':'var(--down)';$('myRank').textContent='#'+Math.max(1,Math.min(500,Math.round(250-(p.total-10000)/20)))+' ›';renderStocks();renderHold();renderRank();renderFlash();renderAdmin()}
-function renderStocks(){$('stockList').innerHTML=S.stocks.map((s,i)=>`<div class="stock" data-i="${i}"><div class="code">${s.code}</div><div><div class="sname">${s.name}</div><div class="industry">${s.industry}</div></div><div class="spark ${s.chg<0?'down':''}">${s.chg>=0?'╱╲╱╱':'╲╱╲╲'}</div><div class="price ${s.chg<0?'down':''}">${s.price.toFixed(2)}<span class="chg">${s.chg>=0?'+':''}${s.chg.toFixed(2)}% ${Math.abs(s.chg)>=9.999?'<i class="limit">停</i>':''}</span></div><div>›</div></div>`).join('');document.querySelectorAll('.stock').forEach(x=>x.onclick=()=>openTrade(+x.dataset.i))}function renderHold(){let a=S.stocks.map((s,i)=>({s,i,q:S.hold[i]||0})).filter(x=>x.q>0);$('holdList').innerHTML=a.length?a.map(x=>`<div class="hold-row"><div class="code">${x.s.code}</div><div><b>${x.s.name}</b><div class="industry">${x.q}股 · ${money(x.q*x.s.price)}</div></div><span>${x.s.chg.toFixed(2)}%</span></div>`).join(''):'<div class="empty">当前暂无持仓，前往行情选择公司</div>'}function renderRank(){let mine=portfolio().total,b=[['玩家A',13280],['玩家B',12450],['玩家C',11220],[S.player?.name||'我',mine],['玩家D',10120]].sort((a,b)=>b[1]-a[1]);$('rankList').innerHTML=b.map((x,i)=>`<div class="rank-row ${x[0]===(S.player?.name||'我')?'me':''}"><b>${String(i+1).padStart(2,'0')}</b><span>${x[0]}</span><b>${money(x[1])}</b></div>`).join('')}
-function renderFlash(){let n=S.news,c=$('flashCard');c.className='flash';if(!n){$('flashPhase').textContent='等待更新';$('flashTitle').textContent='当前暂无新的市场动态';$('flashSub').textContent='留意新闻、行业与现场数字信号 ›';$('flashProgress').style.width='0';return}c.classList.add(n.age<1?'new':'live');$('flashPhase').textContent=n.age<1?'● NEW · 阅读期':'● LIVE · 市场消化中';$('flashTitle').textContent=n.title;$('flashSub').textContent='相关领域：'+n.tags+' · 查看详情 ›';$('flashProgress').style.width=(n.age/5*100)+'%'}
-function openTrade(i){current=i;let s=S.stocks[i];$('tradeCode').textContent=s.code;$('tradeName').textContent=s.name;$('tradeIndustry').textContent=s.industry;$('tradePrice').textContent=s.price.toFixed(2);$('tradeCash').textContent=money(S.cash);$('tradeQuota').textContent=`可买${S.lastBuy[current]===S.minute?0:1} · 可卖${S.lastSell[current]===S.minute?0:1}`;calcTrade();showSheet('tradeSheet')}function calcTrade(){let v=+$('tradeAmount').value||0,s=S.stocks[current];if(side==='buy'){$('tradeEstimate').textContent=Math.floor(v/s.price)+'股';$('submitTrade').textContent='确认买入 '+money(v)}else{$('tradeEstimate').textContent='预计获得 '+money(v*s.price);$('submitTrade').textContent='确认卖出 '+Math.floor(v)+'股'}}function submitTrade(){if(!S.running)return toast('市场尚未开市或已暂停');let v=+$('tradeAmount').value||0,s=S.stocks[current],p=portfolio();if(side==='buy'){if(S.lastBuy[current]===S.minute)return toast('本分钟买入次数已使用');if(v<=0||v>S.cash)return toast('余额不足或金额无效');let q=Math.floor(v/s.price),cost=q*s.price;if(q<1)return toast('金额不足以购买1股');if(((S.hold[current]||0)+q)*s.price>p.total*.5)return toast('该公司持仓将超过总资产50%');S.cash-=cost;S.hold[current]=(S.hold[current]||0)+q;S.lastBuy[current]=S.minute;log('TRADE',`买入 ${s.name} ${q}股`)}else{if(S.lastSell[current]===S.minute)return toast('本分钟卖出次数已使用');let q=Math.floor(v);if(q<=0||q>(S.hold[current]||0))return toast('卖出股数无效');S.hold[current]-=q;S.cash+=q*s.price;S.lastSell[current]=S.minute;log('TRADE',`卖出 ${s.name} ${q}股`)}S.trades++;S.minuteTrades++;closeSheets();renderAll();toast('交易成功')}
-function showSheet(id){$('playerMask').classList.add('show');$(id).classList.add('show')}function closeSheets(){$('playerMask').classList.remove('show');document.querySelectorAll('.sheet').forEach(x=>x.classList.remove('show'))}function renderNewsSheet(){let n=S.news;$('currentNews').innerHTML=n?`<div class="news-item"><div class="news-meta">${n.age<1?'NEW · 阅读期':'LIVE · 市场消化中'}</div><h3>${n.title}</h3><div class="news-text">${n.body}</div><div class="tags">${n.tags.split(',').map(x=>'<span>'+x+'</span>').join('')}</div><div class="news-state">${n.age<1?'第1分钟仅供阅读，不影响市场。':'第2~5分钟按20% / 30% / 30% / 20%逐步释放影响。'}</div></div>`:'<div class="empty">当前无正在进行的市场事件</div>';$('newsHistory').innerHTML=S.history.length?S.history.map(x=>`<div class="news-item"><div class="news-meta">已消化</div><b>${x.title}</b><div class="news-text">${x.body}</div></div>`).join(''):'<div class="empty">暂无历史快讯</div>'}
-function loadTemplate(i){let n=templates[i];$('newsTitleEdit').value=n.title;$('newsBodyEdit').value=n.body;$('newsTagsEdit').value=n.tags;document.querySelectorAll('.impact-input').forEach((x,j)=>x.value=n.impact[j])}function getNewsData(){return{title:$('newsTitleEdit').value.trim(),body:$('newsBodyEdit').value.trim(),tags:$('newsTagsEdit').value.trim(),impact:[...document.querySelectorAll('.impact-input')].map(x=>+x.value||0),age:0,level:+$('newsLevel').value}}function applyNews(n){if(!n.title)return toast('新闻标题不能为空');S.news={...n,age:0};n.impact.forEach((v,i)=>{if(v)S.stocks[i].queue.push({total:v,parts:[0,.2,.3,.3,.2],step:0})});log('NEWS','发布 '+n.title);toast('新的市场快讯已发布');renderAll()}function renderAdmin(){if(!$('adminView').classList.contains('active'))return;$('aClock').textContent=$('marketTimer').textContent=fmtTime(S.sec);$('adminStatus').textContent=S.running?'● 市场运行中':'● 市场暂停/未开市';$('tradeCount').textContent=S.trades;$('aNews').textContent=S.news?(S.news.age<1?'NEW':'LIVE'):'无';$('gameProgress').style.width=((6300-S.sec)/6300*100)+'%';$('activeNewsAdmin').innerHTML=S.news?`<b>${S.news.age<1?'NEW 阅读期':'LIVE 影响中'}</b><br>${S.news.title}<br>第 ${S.news.age+1}/5 分钟`:'当前无新闻影响';let sorted=[...S.stocks].sort((a,b)=>b.chg-a.chg);$('topUp').textContent=sorted[0].name+' '+sorted[0].chg.toFixed(2)+'%';$('topDown').textContent=sorted.at(-1).name+' '+sorted.at(-1).chg.toFixed(2)+'%';$('minuteTrades').textContent=S.minuteTrades;$('eventLog').innerHTML=S.logs.length?S.logs.map(x=>`<div class="log"><time>${x.time}</time><b>${x.type}</b> · ${x.text}</div>`).join(''):'<div class="empty">暂无事件</div>'}
-function parseTails(){let raw=$('winnerIds').value.trim(),counts=Array(10).fill(0);raw.split(/[\s,，;；]+/).filter(Boolean).forEach(id=>{let m=id.match(/(\d)\D*$/);if(m)counts[+m[1]]++});document.querySelectorAll('.tail input').forEach((x,i)=>x.value=counts[i]);previewDraw();log('DRAW','解析中奖工号尾号分布')}function previewDraw(){let prize=+$('prize').value,lines=[];document.querySelectorAll('.tail input').forEach((x,d)=>{let n=+x.value||0;if(n){let idx=d===0?9:d-1;lines.push(`尾号${d} × ${n}人 → ${S.stocks[idx].code} ${S.stocks[idx].name} +${prize}%`)}});$('drawPreview').innerHTML=lines.length?lines.join('<br>'):'解析后将在这里预览影响公司。'}function triggerDraw(){let dur=+$('drawDuration').value,pr=+$('prize').value,any=false;document.querySelectorAll('.tail input').forEach((x,d)=>{if(+x.value){let idx=d===0?9:d-1;S.stocks[idx].queue.push({total:pr,parts:Array(dur).fill(1/dur),step:0});any=true;log('DRAW',`尾号${d} → ${S.stocks[idx].name}，正向 +${pr}%`)}});if(!any)return toast('请先解析或填写尾号人数');toast('抽奖正向行情已发布');renderAll()}
-function switchPlayerTab(n){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===n));['market','hold','rank'].forEach(x=>$(x+'Panel').classList.toggle('active',x===n))}function switchAdminTab(n){document.querySelectorAll('.admin-tab').forEach(x=>x.classList.toggle('active',x.dataset.atab===n));document.querySelectorAll('.a-panel').forEach(x=>x.classList.remove('active'));$('a-'+n).classList.add('active')}function adminSecret(){titleClicks++;clearTimeout(titleTimer);titleTimer=setTimeout(()=>titleClicks=0,1800);if(titleClicks>=5){titleClicks=0;$('adminPass').classList.add('show');$('adminPwd').focus()}}
-function init(){templates.forEach((n,i)=>$('newsSelect').insertAdjacentHTML('beforeend',`<option value="${i}">${i+1}. ${n.title}</option>`));$('impactEditor').innerHTML=companies.map((c,i)=>`<div class="impact-row"><div class="code">${c[0]}</div><span>${c[1]}</span><input class="impact-input" type="number" step="0.5" value="0"></div>`).join('');$('tailGrid').innerHTML=Array.from({length:10},(_,d)=>`<div class="tail"><b>${d}</b><span>${d===0?'YM10':('YM'+String(d).padStart(2,'0'))}</span><input type="number" min="0" value="0"></div>`).join('');$('manualStock').innerHTML=companies.map((c,i)=>`<option value="${i}">${c[0]} ${c[1]}</option>`).join('');loadTemplate(0);renderAll();timer=setInterval(()=>{if(window.YM_REALTIME_ONLY)return;if(S.running&&!S.closed){S.sec=Math.max(0,S.sec-1);if(S.sec%60===0)tick();if(S.sec===0){S.running=false;S.closed=true;log('MARKET','市场到时收盘')}renderAll()}},1000)}
-$('loginBtn').onclick=()=>{let n=$('loginName').value.trim(),id=$('loginId').value.trim();if(!n||!id)return toast('姓名和员工编号都要填写');S.player={name:n,id};$('loginView').classList.add('hidden');$('playerView').classList.remove('hidden');$('rulesModal').classList.add('show');renderAll()};$('loginTitle').onclick=adminSecret;$('secretTitle').onclick=adminSecret;$('adminEnter').onclick=()=>{var raw=$('adminPwd').value.trim(),ok=false;var dm=window.EVENT_DEMO_ADMIN||{};var sep=raw.indexOf(':');if(sep>0){var au=raw.slice(0,sep).trim(),ap=raw.slice(sep+1);if((au==='admin1'||au==='admin2')&&dm[au]===ap)ok=true}else{for(var ak in dm){if(dm[ak]===raw){ok=true;break}}}if(!ok)return toast('管理员账号或密码错误（格式：admin1:密码）');$('adminPass').classList.remove('show');$('loginView').classList.add('hidden');$('playerView').classList.add('hidden');$('adminView').classList.add('active');$('shell').classList.add('admin-shell');renderAdmin()};$('adminCancel').onclick=()=>$('adminPass').classList.remove('show');$('exitAdmin').onclick=()=>{$('adminView').classList.remove('active');$('shell').classList.remove('admin-shell');S.player?$('playerView').classList.remove('hidden'):$('loginView').classList.remove('hidden')};$('rulesBtn').onclick=()=>$('rulesModal').classList.add('show');$('rulesClose').onclick=()=>$('rulesModal').classList.remove('show');document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>switchPlayerTab(x.dataset.tab));$('rankJump').onclick=()=>switchPlayerTab('rank');$('flashCard').onclick=()=>{renderNewsSheet();showSheet('newsSheet')};$('playerMask').onclick=closeSheets;document.querySelectorAll('[data-close]').forEach(x=>x.onclick=closeSheets);$('buyTab').onclick=()=>{side='buy';$('buyTab').classList.add('active');$('sellTab').classList.remove('active');$('amountLabel').textContent='买入金额';$('tradeAmount').value=500;calcTrade()};$('sellTab').onclick=()=>{side='sell';$('sellTab').classList.add('active');$('buyTab').classList.remove('active');$('amountLabel').textContent='卖出股数';$('tradeAmount').value=10;calcTrade()};$('tradeAmount').oninput=calcTrade;$('submitTrade').onclick=submitTrade;document.querySelectorAll('.quick button').forEach(x=>x.onclick=()=>{$('tradeAmount').value=side==='buy'?Math.floor(S.cash*(+x.dataset.ratio)/100):Math.floor((S.hold[current]||0)*(+x.dataset.ratio)/100);calcTrade()});document.querySelectorAll('.admin-tab').forEach(x=>x.onclick=()=>switchAdminTab(x.dataset.atab));$('newsSelect').onchange=()=>loadTemplate(+$('newsSelect').value);$('publishNews').onclick=()=>applyNews(getNewsData());$('scheduleNews').onclick=()=>{S.scheduled={at:S.minute+20,data:getNewsData()};log('NEWS','新闻已计划20分钟后发布');renderAdmin()};$('delayNews').onclick=()=>{if(!S.scheduled)return toast('当前没有计划新闻');S.scheduled.at+=5;log('NEWS','计划新闻延迟5分钟');renderAdmin()};$('skipNews').onclick=()=>{S.scheduled=null;log('NEWS','已跳过计划新闻');renderAdmin()};$('endNews').onclick=()=>{if(S.news){S.history.unshift({...S.news,done:true});S.news=null;S.stocks.forEach(s=>s.queue=[]);log('NEWS','管理员提前结束新闻影响');renderAll()}};$('parseIds').onclick=parseTails;$('clearTails').onclick=()=>{document.querySelectorAll('.tail input').forEach(x=>x.value=0);previewDraw()};document.querySelectorAll('.tail input').forEach(x=>x.oninput=previewDraw);$('prize').onchange=previewDraw;$('triggerDraw').onclick=triggerDraw;$('openMarket').onclick=()=>{if(S.closed)return toast('已闭市，请刷新Demo重新开始');S.running=true;log('MARKET','管理员宣布开市');renderAll()};$('pauseMarket').onclick=()=>{S.running=!S.running;log('MARKET',S.running?'市场恢复':'市场暂停');renderAll()};$('closeMarket').onclick=()=>{if(confirm('第一次确认：确定闭市吗？')&&confirm('第二次确认：确认结束本场并冻结交易？')){S.running=false;S.closed=true;log('MARKET','市场闭市');renderAll()}};$('manualApply').onclick=()=>{let s=S.stocks[+$('manualStock').value],p=+$('manualPct').value;s.queue.push({total:p,parts:[1],step:0});log('MARKET',`即时干预 ${s.name} ${p>0?'+':''}${p}%`);toast('已加入下一分钟结算')};$('forceTick').onclick=tick;init();
-window.EVENT_AUTH.bar('./', null, '../portal.html');
-// 统一登录后由 deploy-adapter 静默进入，不再自动点击旧登录按钮。
-}
-</script><script src="../demo-admin.js?v=3"></script><script src="./vendor/supabase-js.js"></script>
-<script src="./config.js?v=3"></script>
-<script src="./deploy-adapter.js?v=3"></script>
-</body></html>
+</body>
+</html>
